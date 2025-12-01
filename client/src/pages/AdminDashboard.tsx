@@ -123,11 +123,12 @@ export default function AdminDashboard() {
         </div>
 
         {/* Tabs */}
-        <div className="flex gap-4 mb-8 border-b border-border">
+        <div className="flex gap-4 mb-8 border-b border-border overflow-x-auto">
           {[
             { id: "afiliados", label: "Gerenciar Afiliados", icon: Users },
             { id: "analytics", label: "Análise de Visitantes", icon: Eye },
-            { id: "smtp", label: "Configuração SMTP", icon: Settings }
+            { id: "smtp", label: "Configuração SMTP", icon: Settings },
+            { id: "ativar-paginas", label: "Ativar Páginas", icon: Settings }
           ].map(tab => (
             <button
               key={tab.id}
@@ -233,6 +234,19 @@ export default function AdminDashboard() {
               {visits.length === 0 && (
                 <p className="text-center text-muted-foreground py-8">Nenhuma visita registrada ainda</p>
               )}
+            </div>
+          )}
+
+          {/* Ativar Páginas Tab */}
+          {activeTab === "ativar-paginas" && (
+            <div className="text-center py-12">
+              <p className="text-lg text-foreground font-semibold mb-4">Gestão de Páginas por Afiliado</p>
+              <a 
+                href="/admin/ativar-paginas"
+                className="inline-block bg-primary text-white px-6 py-3 rounded-lg hover:bg-primary/90 transition-colors font-semibold"
+              >
+                Ir para Ativação de Páginas
+              </a>
             </div>
           )}
 

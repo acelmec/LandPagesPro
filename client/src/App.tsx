@@ -21,6 +21,9 @@ import LGPD from "@/pages/LGPD";
 import AdminLogin from "@/pages/AdminLogin";
 import AdminDashboard from "@/pages/AdminDashboard";
 import AffiliateProfile from "@/pages/AffiliateProfile";
+import AffiliateProfilePage from "@/pages/AffiliateProfilePage";
+import AdminAffiliateManager from "@/pages/AdminAffiliateManager";
+import AdminProducerDashboard from "@/pages/AdminProducerDashboard";
 
 function Router() {
   return (
@@ -40,6 +43,9 @@ function Router() {
       <Route path="/admin/login" component={AdminLogin} />
       <Route path="/admin/dashboard" component={AdminDashboard} />
       <Route path="/admin/meu-perfil" component={AffiliateProfile} />
+      <Route path="/admin/ativar-paginas" component={AdminAffiliateManager} />
+      <Route path="/admin/produtor-dashboard" component={AdminProducerDashboard} />
+      <Route path="/:produtor" component={AffiliateProfilePage} />
       {/* Fallback to 404 */}
       <Route component={NotFound} />
     </Switch>
