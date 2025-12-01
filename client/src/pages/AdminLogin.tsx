@@ -8,16 +8,30 @@ export default function AdminLogin() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    
-    // Mock authentication - for testing
-    if (email === "admin@corretora.com" && password === "admin123") {
-      localStorage.setItem("adminToken", "mock-token-" + Date.now());
+    setError("");
+
+    try {
+      const response = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password })
+      });
+
+      if (!response.ok) {
+        const data = await response.json();
+        setError(data.error || "Email ou senha incorretos");
+        return;
+      }
+
+      const data = await response.json();
+      localStorage.setItem("adminToken", data.token);
       localStorage.setItem("adminEmail", email);
       setLocation("/admin/dashboard");
-    } else {
-      setError("Email ou senha incorretos. Use: admin@corretora.com / admin123");
+    } catch (err) {
+      setError("Erro ao conectar ao servidor");
+      console.error(err);
     }
   };
 

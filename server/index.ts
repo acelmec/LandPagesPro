@@ -60,6 +60,14 @@ app.use((req, res, next) => {
 });
 
 (async () => {
+  // Run database seed
+  try {
+    const { seed } = await import("./seed");
+    await seed();
+  } catch (error) {
+    console.error("Seed error (may be expected in dev):", error);
+  }
+
   await registerRoutes(httpServer, app);
 
   app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {

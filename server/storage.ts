@@ -115,7 +115,8 @@ export class DatabaseStorage implements IStorage {
       const result = await db.update(smtpConfigs).set(config).where(eq(smtpConfigs.id, existing.id)).returning();
       return result[0];
     } else {
-      return this.createAdmin(config as any) as any;
+      const result = await db.insert(smtpConfigs).values(config).returning();
+      return result[0];
     }
   }
 }
