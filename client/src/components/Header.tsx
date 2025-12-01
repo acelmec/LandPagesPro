@@ -29,6 +29,9 @@ export function Header() {
           <Link href="/contato" className="text-foreground hover:text-primary transition-colors font-medium text-sm">
             Contato
           </Link>
+          <Link href="/admin/login" className="text-foreground hover:text-primary transition-colors font-medium text-sm">
+            Admin
+          </Link>
           <button 
             data-testid="button-whatsapp"
             className="bg-primary text-white px-6 py-2 rounded-lg hover:bg-primary/90 transition-colors font-semibold"
@@ -61,6 +64,9 @@ export function Header() {
           </Link>
           <Link href="/contato" className="block text-foreground hover:text-primary font-medium py-2">
             Contato
+          </Link>
+          <Link href="/admin/login" className="block text-foreground hover:text-primary font-medium py-2">
+            Admin
           </Link>
           <button 
             data-testid="button-whatsapp-mobile"

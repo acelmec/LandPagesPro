@@ -13,6 +13,9 @@ import Contato from "@/pages/Contato";
 import Automovel from "@/pages/Automovel";
 import Residencial from "@/pages/Residencial";
 import Vida from "@/pages/Vida";
+import AdminLogin from "@/pages/AdminLogin";
+import AdminDashboard from "@/pages/AdminDashboard";
+import AffiliateProfile from "@/pages/AffiliateProfile";
 
 function Router() {
   return (
@@ -24,6 +27,9 @@ function Router() {
       <Route path="/produtos/residencial" component={Residencial} />
       <Route path="/produtos/vida" component={Vida} />
       <Route path="/contato" component={Contato} />
+      <Route path="/admin/login" component={AdminLogin} />
+      <Route path="/admin/dashboard" component={AdminDashboard} />
+      <Route path="/admin/meu-perfil" component={AffiliateProfile} />
       {/* Fallback to 404 */}
       <Route component={NotFound} />
     </Switch>
