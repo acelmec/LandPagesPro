@@ -39,32 +39,11 @@ export default function Produtos() {
       color: "bg-purple-600"
     },
     {
-      id: "empresarial",
-      title: "Seguros Empresariais",
-      description: "Proteção integrada para sua empresa com múltiplas coberturas disponíveis.",
-      icon: Users,
-      color: "bg-amber-600"
-    },
-    {
-      id: "moto",
-      title: "Seguro Moto",
-      description: "Cobertura especial para sua motocicleta com proteção contra roubo e colisão.",
-      icon: Bike,
-      color: "bg-orange-600"
-    },
-    {
       id: "consorcio",
       title: "Consórcios",
       description: "Realizar seus sonhos com planos de consórcio flexíveis e assessoria especializada.",
       icon: TrendingUp,
       color: "bg-green-600"
-    },
-    {
-      id: "agricola",
-      title: "Seguro Agrícola",
-      description: "Proteção para máquinas e propriedades agrícolas com cobertura completa.",
-      icon: Leaf,
-      color: "bg-lime-600"
     }
   ];
 

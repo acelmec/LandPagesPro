@@ -90,14 +90,20 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="border-t border-white/20 pt-8 flex flex-col md:flex-row justify-between items-center text-sm text-white/60">
-          <p>&copy; 2024 Corretora de Seguros. Todos os direitos reservados.</p>
-          <div className="flex gap-6 mt-4 md:mt-0">
+        <div className="border-t border-white/20 pt-8">
+          <p className="text-center text-white/60 mb-4">&copy; 2024 Corretora de Seguros. Todos os direitos reservados.</p>
+          <div className="flex flex-wrap gap-6 justify-center text-sm text-white/60">
             <Link href="/privacidade" className="hover:text-white transition-colors">
               Política de Privacidade
             </Link>
             <Link href="/lgpd" className="hover:text-white transition-colors">
               LGPD
+            </Link>
+            <Link href="/" className="hover:text-white transition-colors">
+              Home
+            </Link>
+            <Link href="/contato" className="hover:text-white transition-colors">
+              Suporte
             </Link>
           </div>
         </div>

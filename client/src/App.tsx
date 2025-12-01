@@ -13,6 +13,11 @@ import Contato from "@/pages/Contato";
 import Automovel from "@/pages/Automovel";
 import Residencial from "@/pages/Residencial";
 import Vida from "@/pages/Vida";
+import Imobiliario from "@/pages/Imobiliario";
+import RCProfissional from "@/pages/RCProfissional";
+import Consorcio from "@/pages/Consorcio";
+import Privacidade from "@/pages/Privacidade";
+import LGPD from "@/pages/LGPD";
 import AdminLogin from "@/pages/AdminLogin";
 import AdminDashboard from "@/pages/AdminDashboard";
 import AffiliateProfile from "@/pages/AffiliateProfile";
@@ -26,7 +31,12 @@ function Router() {
       <Route path="/produtos/automovel" component={Automovel} />
       <Route path="/produtos/residencial" component={Residencial} />
       <Route path="/produtos/vida" component={Vida} />
+      <Route path="/produtos/imobiliario" component={Imobiliario} />
+      <Route path="/produtos/rc-profissional" component={RCProfissional} />
+      <Route path="/produtos/consorcio" component={Consorcio} />
       <Route path="/contato" component={Contato} />
+      <Route path="/privacidade" component={Privacidade} />
+      <Route path="/lgpd" component={LGPD} />
       <Route path="/admin/login" component={AdminLogin} />
       <Route path="/admin/dashboard" component={AdminDashboard} />
       <Route path="/admin/meu-perfil" component={AffiliateProfile} />
