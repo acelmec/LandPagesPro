@@ -1,0 +1,160 @@
+Criar Site Moderno, Vibrante e Atraente para Corretora de Seguros
+
+Quero que você crie o design completo de um site moderno, vibrante e altamente profissional para uma corretora de seguros. Utilize como base visual as cores da logomarca da empresa: branco e azul-marinho. Esses tons devem ser predominantes na página central e no layout institucional.
+
+🎯 Objetivo do site:
+
+Ser o portal oficial da corretora e também o ponto de entrada para produtores/afiliados que terão páginas personalizadas (landpages) específicas para cada produto de seguro.
+
+1. Página Central do Produtor
+
+Gerar uma “Home Master” para cada produtor, acessível pela URL:
+
+dominio.com.br/<nome-do-produtor>
+
+
+Nessa página devem existir:
+
+Cabeçalho com foto do produtor, nome, especialidade e botões de contato.
+
+Seção apresentando todos os produtos da corretora.
+
+Visual moderno, limpo, com azul-marinho + branco como cores principais.
+
+Estilo jovem, vibrante, sofisticado e confiável.
+
+Cards dos produtos em blocos limpos, com ícones ou ilustrações.
+
+Experiência visual semelhante a sites premium de tecnologia (ex: Stripe, Notion, Apple).
+
+2. Landpages dos Produtos
+
+Cada landpage deve ter tema visual próprio, mudando cor e atmosfera para representar a identidade de cada produto.
+
+Exemplos de paletas sugeridas (a IA pode gerar variações):
+
+Automóvel: Azul petróleo + cinza metálico
+
+Residencial: Verde esmeralda + creme
+
+Vida: Vermelho suave + tons claros
+
+APP Passageiro: Amarelo vibrante + preto
+
+Imobiliário: Azul claro + branco
+
+RC Profissional: Roxo sólido + prata
+
+Consórcios: Verde escuro + dourado
+
+Máquinas Agrícolas: Verde agrícola + marrom
+
+Moto Elétrica: Azul neon + preto grafite
+
+As landpages devem conter:
+
+Banner principal forte e chamativo
+
+Textos profissionais com CTA claro
+
+Sessão “Como funciona”
+
+Sessão “Benefícios”
+
+Sessão “Por que contratar conosco”
+
+Botões personalizados (WhatsApp, Enviar Cotação)
+
+Ilustrações ou ícones personalizados conforme o tema
+
+3. Estilo visual geral
+
+O site inteiro deve obrigatoriamente apresentar:
+
+Design moderno, vibrante, com gradientes leves
+
+Seções com boa hierarquia de títulos e tipografia limpa
+
+Componentes arredondados, cartões com sombra suave
+
+Ícones minimalistas
+
+Uso harmônico de espaços (modular, estilo grid)
+
+Responsividade impecável (desktop, tablet e mobile)
+
+Animações suaves e elegantes nos botões e transições
+
+Layout tipo SaaS Premium
+
+Identidade forte e padronizada
+
+4. Páginas obrigatórias
+
+Peço para gerar o design e layout das seguintes páginas:
+
+Página Institucional (Home principal da corretora)
+
+Página “Sobre Nós”
+
+Página “Produtos”
+
+Página Central do Produtor (Personalizável)
+
+Landpages individuais de cada produto
+
+Página de Contato
+
+Página de Política de Privacidade e LGPD
+
+5. Identidade visual
+
+Hero Sections com fotos profissionais em alta qualidade
+
+Ilustrações no estilo flat ou 3D leve para cada produto
+
+Tipografia moderna no estilo Sans-Serif Premium
+
+Botões com micro interações
+
+Forte uso da identidade: azul-marinho + branco
+
+Landpages com paletas temáticas para diferenciação de produtos
+
+6. Resultado esperado
+
+Quero que você entregue:
+
+Estrutura completa das páginas
+
+Descrição visual do layout
+
+Paletas de cores de cada página
+
+Sugestão de componentes (cards, banners, seções, CTAs)
+
+Estilo e comportamento de animações
+
+Organização modular do site
+
+Versão desktop e versão mobile
+
+Identidade coesa e profissional
+
+✨ Importante:
+
+O site deve transmitir:
+
+Credibilidade
+
+Modernidade
+
+Segurança
+
+Clareza
+
+Profissionalismo
+
+Agilidade
+
+Mas sempre com um toque vibrante, atual e amigável.
