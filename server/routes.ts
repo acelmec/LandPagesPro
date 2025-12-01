@@ -1,16 +1,182 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
+import { loginSchema, affiliateInsertSchema, affiliateConfigInsertSchema, visitInsertSchema, smtpConfigInsertSchema } from "@shared/schema";
+import { generateToken, verifyToken } from "./auth";
+import bcrypt from "bcryptjs";
 
 export async function registerRoutes(
   httpServer: Server,
   app: Express
 ): Promise<Server> {
-  // put application routes here
-  // prefix all routes with /api
+  // ============= AUTH ROUTES =============
+  app.post("/api/auth/login", async (req, res) => {
+    try {
+      const body = loginSchema.parse(req.body);
+      const admin = await storage.getAdminByEmail(body.email);
+      
+      if (!admin || !await bcrypt.compare(body.password, admin.passwordHash)) {
+        return res.status(401).json({ error: "Invalid credentials" });
+      }
 
-  // use storage to perform CRUD operations on the storage interface
-  // e.g. storage.insertUser(user) or storage.getUserByUsername(username)
+      const token = generateToken(admin.id);
+      res.json({ token, admin: { id: admin.id, email: admin.email } });
+    } catch (error) {
+      res.status(400).json({ error: "Invalid request" });
+    }
+  });
+
+  // ============= AFFILIATE ROUTES =============
+  app.get("/api/affiliates", async (req, res) => {
+    try {
+      const affiliates = await storage.listAffiliates();
+      res.json(affiliates);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch affiliates" });
+    }
+  });
+
+  app.post("/api/affiliates", async (req, res) => {
+    try {
+      const token = req.headers.authorization?.split(" ")[1];
+      if (!token || !verifyToken(token)) {
+        return res.status(401).json({ error: "Unauthorized" });
+      }
+
+      const body = affiliateInsertSchema.parse(req.body);
+      const affiliate = await storage.createAffiliate(body);
+      
+      // Create default config
+      await storage.createAffiliateConfig({
+        affiliateId: affiliate.id,
+        primaryColor: "#001f3f",
+        accentColor: "#ffd700",
+        title: "Produtor de Seguros",
+        description: "Especialista em soluções de proteção",
+        enabledPages: ["automovel", "residencial", "vida"]
+      });
+
+      res.status(201).json(affiliate);
+    } catch (error) {
+      res.status(400).json({ error: "Invalid request" });
+    }
+  });
+
+  app.delete("/api/affiliates/:id", async (req, res) => {
+    try {
+      const token = req.headers.authorization?.split(" ")[1];
+      if (!token || !verifyToken(token)) {
+        return res.status(401).json({ error: "Unauthorized" });
+      }
+
+      await storage.deleteAffiliate(req.params.id);
+      res.json({ success: true });
+    } catch (error) {
+      res.status(500).json({ error: "Failed to delete affiliate" });
+    }
+  });
+
+  // ============= AFFILIATE CONFIG ROUTES =============
+  app.get("/api/affiliate-config/:affiliateId", async (req, res) => {
+    try {
+      const config = await storage.getAffiliateConfig(req.params.affiliateId);
+      if (!config) {
+        return res.status(404).json({ error: "Config not found" });
+      }
+      res.json(config);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch config" });
+    }
+  });
+
+  app.patch("/api/affiliate-config/:affiliateId", async (req, res) => {
+    try {
+      const token = req.headers.authorization?.split(" ")[1];
+      if (!token || !verifyToken(token)) {
+        return res.status(401).json({ error: "Unauthorized" });
+      }
+
+      const body = affiliateConfigInsertSchema.partial().parse(req.body);
+      const config = await storage.updateAffiliateConfig(req.params.affiliateId, body);
+      
+      if (!config) {
+        return res.status(404).json({ error: "Config not found" });
+      }
+
+      res.json(config);
+    } catch (error) {
+      res.status(400).json({ error: "Invalid request" });
+    }
+  });
+
+  // ============= VISIT TRACKING ROUTES =============
+  app.post("/api/visits", async (req, res) => {
+    try {
+      const body = visitInsertSchema.parse(req.body);
+      const visit = await storage.recordVisit(body);
+      res.status(201).json(visit);
+    } catch (error) {
+      res.status(400).json({ error: "Invalid request" });
+    }
+  });
+
+  app.get("/api/visits", async (req, res) => {
+    try {
+      const token = req.headers.authorization?.split(" ")[1];
+      if (!token || !verifyToken(token)) {
+        return res.status(401).json({ error: "Unauthorized" });
+      }
+
+      const visits = await storage.getAllVisits();
+      res.json(visits);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch visits" });
+    }
+  });
+
+  app.get("/api/visits/:affiliateLink", async (req, res) => {
+    try {
+      const token = req.headers.authorization?.split(" ")[1];
+      if (!token || !verifyToken(token)) {
+        return res.status(401).json({ error: "Unauthorized" });
+      }
+
+      const visits = await storage.getVisitsByAffiliate(req.params.affiliateLink);
+      res.json(visits);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch visits" });
+    }
+  });
+
+  // ============= SMTP CONFIG ROUTES =============
+  app.get("/api/smtp-config", async (req, res) => {
+    try {
+      const token = req.headers.authorization?.split(" ")[1];
+      if (!token || !verifyToken(token)) {
+        return res.status(401).json({ error: "Unauthorized" });
+      }
+
+      const config = await storage.getSMTPConfig();
+      res.json(config || {});
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch SMTP config" });
+    }
+  });
+
+  app.patch("/api/smtp-config", async (req, res) => {
+    try {
+      const token = req.headers.authorization?.split(" ")[1];
+      if (!token || !verifyToken(token)) {
+        return res.status(401).json({ error: "Unauthorized" });
+      }
+
+      const body = smtpConfigInsertSchema.parse(req.body);
+      const config = await storage.updateSMTPConfig(body);
+      res.json(config);
+    } catch (error) {
+      res.status(400).json({ error: "Invalid request" });
+    }
+  });
 
   return httpServer;
 }

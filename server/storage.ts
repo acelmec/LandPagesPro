@@ -1,38 +1,123 @@
-import { type User, type InsertUser } from "@shared/schema";
-import { randomUUID } from "crypto";
-
-// modify the interface with any CRUD methods
-// you might need
+import { db } from "./db";
+import { admins, affiliates, affiliateConfigs, visits, smtpConfigs } from "@shared/schema";
+import { eq, desc } from "drizzle-orm";
+import type { Admin, AdminInsert, Affiliate, AffiliateInsert, AffiliateConfig, AffiliateConfigInsert, Visit, VisitInsert, SmtpConfig, SmtpConfigInsert } from "@shared/schema";
 
 export interface IStorage {
-  getUser(id: string): Promise<User | undefined>;
-  getUserByUsername(username: string): Promise<User | undefined>;
-  createUser(user: InsertUser): Promise<User>;
+  // Admin operations
+  getAdminByEmail(email: string): Promise<Admin | undefined>;
+  createAdmin(admin: AdminInsert): Promise<Admin>;
+  
+  // Affiliate operations
+  listAffiliates(): Promise<Affiliate[]>;
+  getAffiliateByLink(link: string): Promise<Affiliate | undefined>;
+  getAffiliateById(id: string): Promise<Affiliate | undefined>;
+  createAffiliate(affiliate: AffiliateInsert): Promise<Affiliate>;
+  updateAffiliate(id: string, updates: Partial<AffiliateInsert>): Promise<Affiliate | undefined>;
+  deleteAffiliate(id: string): Promise<boolean>;
+  
+  // Affiliate Config operations
+  getAffiliateConfig(affiliateId: string): Promise<AffiliateConfig | undefined>;
+  createAffiliateConfig(config: AffiliateConfigInsert): Promise<AffiliateConfig>;
+  updateAffiliateConfig(affiliateId: string, updates: Partial<AffiliateConfigInsert>): Promise<AffiliateConfig | undefined>;
+  
+  // Visit tracking
+  recordVisit(visit: VisitInsert): Promise<Visit>;
+  getVisitsByAffiliate(affiliateLink: string): Promise<Visit[]>;
+  getAllVisits(): Promise<Visit[]>;
+  
+  // SMTP Config
+  getSMTPConfig(): Promise<SmtpConfig | undefined>;
+  updateSMTPConfig(config: SmtpConfigInsert): Promise<SmtpConfig>;
 }
 
-export class MemStorage implements IStorage {
-  private users: Map<string, User>;
-
-  constructor() {
-    this.users = new Map();
+export class DatabaseStorage implements IStorage {
+  // Admin operations
+  async getAdminByEmail(email: string): Promise<Admin | undefined> {
+    const result = await db.select().from(admins).where(eq(admins.email, email));
+    return result[0];
   }
 
-  async getUser(id: string): Promise<User | undefined> {
-    return this.users.get(id);
+  async createAdmin(admin: AdminInsert): Promise<Admin> {
+    const result = await db.insert(admins).values(admin).returning();
+    return result[0];
   }
 
-  async getUserByUsername(username: string): Promise<User | undefined> {
-    return Array.from(this.users.values()).find(
-      (user) => user.username === username,
-    );
+  // Affiliate operations
+  async listAffiliates(): Promise<Affiliate[]> {
+    return db.select().from(affiliates);
   }
 
-  async createUser(insertUser: InsertUser): Promise<User> {
-    const id = randomUUID();
-    const user: User = { ...insertUser, id };
-    this.users.set(id, user);
-    return user;
+  async getAffiliateByLink(link: string): Promise<Affiliate | undefined> {
+    const result = await db.select().from(affiliates).where(eq(affiliates.link, link));
+    return result[0];
+  }
+
+  async getAffiliateById(id: string): Promise<Affiliate | undefined> {
+    const result = await db.select().from(affiliates).where(eq(affiliates.id, id));
+    return result[0];
+  }
+
+  async createAffiliate(affiliate: AffiliateInsert): Promise<Affiliate> {
+    const result = await db.insert(affiliates).values(affiliate).returning();
+    return result[0];
+  }
+
+  async updateAffiliate(id: string, updates: Partial<AffiliateInsert>): Promise<Affiliate | undefined> {
+    const result = await db.update(affiliates).set(updates).where(eq(affiliates.id, id)).returning();
+    return result[0];
+  }
+
+  async deleteAffiliate(id: string): Promise<boolean> {
+    await db.delete(affiliates).where(eq(affiliates.id, id));
+    return true;
+  }
+
+  // Affiliate Config operations
+  async getAffiliateConfig(affiliateId: string): Promise<AffiliateConfig | undefined> {
+    const result = await db.select().from(affiliateConfigs).where(eq(affiliateConfigs.affiliateId, affiliateId));
+    return result[0];
+  }
+
+  async createAffiliateConfig(config: AffiliateConfigInsert): Promise<AffiliateConfig> {
+    const result = await db.insert(affiliateConfigs).values(config).returning();
+    return result[0];
+  }
+
+  async updateAffiliateConfig(affiliateId: string, updates: Partial<AffiliateConfigInsert>): Promise<AffiliateConfig | undefined> {
+    const result = await db.update(affiliateConfigs).set(updates).where(eq(affiliateConfigs.affiliateId, affiliateId)).returning();
+    return result[0];
+  }
+
+  // Visit tracking
+  async recordVisit(visit: VisitInsert): Promise<Visit> {
+    const result = await db.insert(visits).values(visit).returning();
+    return result[0];
+  }
+
+  async getVisitsByAffiliate(affiliateLink: string): Promise<Visit[]> {
+    return db.select().from(visits).where(eq(visits.affiliateLink, affiliateLink)).orderBy(desc(visits.createdAt));
+  }
+
+  async getAllVisits(): Promise<Visit[]> {
+    return db.select().from(visits).orderBy(desc(visits.createdAt));
+  }
+
+  // SMTP Config
+  async getSMTPConfig(): Promise<SmtpConfig | undefined> {
+    const result = await db.select().from(smtpConfigs).limit(1);
+    return result[0];
+  }
+
+  async updateSMTPConfig(config: SmtpConfigInsert): Promise<SmtpConfig> {
+    const existing = await this.getSMTPConfig();
+    if (existing) {
+      const result = await db.update(smtpConfigs).set(config).where(eq(smtpConfigs.id, existing.id)).returning();
+      return result[0];
+    } else {
+      return this.createAdmin(config as any) as any;
+    }
   }
 }
 
-export const storage = new MemStorage();
+export const storage = new DatabaseStorage();
