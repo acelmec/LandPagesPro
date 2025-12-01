@@ -1,10 +1,10 @@
 import { Link } from "wouter";
-import { Car, Home, Heart, Building, Zap, Users } from "lucide-react";
+import { Car, Home as HomeIcon, Heart, Building, Zap, Users } from "lucide-react";
 import { ProductCard } from "../components/ProductCard";
 import heroImage from "@assets/generated_images/navy-white_corporate_gradient_hero.png";
 import teamImage from "@assets/generated_images/professional_office_team_photo.png";
 
-export default function Home() {
+export default function HomePage() {
   const products = [
     {
       id: "automovel",
@@ -17,7 +17,7 @@ export default function Home() {
       id: "residencial",
       title: "Seguro Residencial",
       description: "Proteja sua casa e patrimônio com cobertura abrangente contra danos e sinistros.",
-      icon: Home,
+      icon: HomeIcon,
       color: "bg-emerald-600"
     },
     {
