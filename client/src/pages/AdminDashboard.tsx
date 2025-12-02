@@ -207,6 +207,7 @@ export default function AdminDashboard() {
             { id: "dashboard", label: "Dashboard", icon: TrendingUp },
             { id: "partners", label: "Parceiros", icon: Users },
             { id: "analytics", label: "Visitantes", icon: BarChart3 },
+            { id: "broker", label: "Corretora", icon: Settings },
             { id: "settings", label: "Configurações", icon: Settings }
           ].map(item => {
             const Icon = item.icon;
@@ -242,6 +243,7 @@ export default function AdminDashboard() {
             {activeTab === "dashboard" && "Dashboard"}
             {activeTab === "partners" && "Gerenciar Parceiros"}
             {activeTab === "analytics" && "Análise de Visitantes"}
+            {activeTab === "broker" && "Configurar Corretora & Banners"}
             {activeTab === "settings" && "Configurações"}
           </h1>
         </header>
@@ -419,6 +421,11 @@ export default function AdminDashboard() {
           {/* Analytics Tab - Novo painel gráfico */}
           {activeTab === "analytics" && (
             <AdminAnalytics token={token} visits={visits} affiliates={affiliates} />
+          )}
+
+          {/* Broker Tab */}
+          {activeTab === "broker" && (
+            <AdminBrokerConfig token={token} />
           )}
 
           {/* Settings Tab */}
