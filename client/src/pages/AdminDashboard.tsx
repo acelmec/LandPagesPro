@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useLocation } from "wouter";
-import { LogOut, Users, Eye, Settings, TrendingUp, BarChart3, Menu, X } from "lucide-react";
+import { LogOut, Users, Eye, Settings, TrendingUp, BarChart3, Menu, X, Edit2, Check } from "lucide-react";
 import AdminAnalytics from "./AdminAnalytics";
 import AdminSettings from "./AdminSettings";
 import AdminBrokerConfig from "./AdminBrokerConfig";
@@ -60,9 +60,18 @@ export default function AdminDashboard() {
     enabledPages: ["automovel", "residencial", "vida"]
   });
 
-  // Edit partner pages modal
+  // Edit partner modal
   const [editingPartnerId, setEditingPartnerId] = useState<string | null>(null);
-  const [editingPages, setEditingPages] = useState<string[]>([]);
+  const [editingPartner, setEditingPartner] = useState({
+    name: "",
+    email: "",
+    link: "",
+    primaryColor: "#001f3f",
+    accentColor: "#ffd700",
+    title: "Produtor de Seguros",
+    description: "",
+    enabledPages: ["automovel", "residencial", "vida"]
+  });
 
   // Settings states
   const [smtpConfig, setSmtpConfig] = useState({ host: "", port: 587, user: "", password: "", fromEmail: "" });
@@ -144,6 +153,54 @@ export default function AdminDashboard() {
       }
     } catch (error) {
       console.error("Erro ao criar parceiro:", error);
+    }
+  };
+
+  const startEditPartner = (partner: Affiliate) => {
+    setEditingPartnerId(partner.id);
+    setEditingPartner({
+      name: partner.name,
+      email: partner.email,
+      link: partner.link,
+      primaryColor: "#001f3f",
+      accentColor: "#ffd700",
+      title: "Produtor de Seguros",
+      description: "",
+      enabledPages: ["automovel", "residencial", "vida"]
+    });
+  };
+
+  const saveEditPartner = async () => {
+    if (!editingPartnerId || !editingPartner.name || !editingPartner.email || !editingPartner.link) {
+      alert("Preencha todos os campos obrigatórios");
+      return;
+    }
+
+    try {
+      const res = await fetch(`/api/affiliates/${editingPartnerId}`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${token}`
+        },
+        body: JSON.stringify({
+          name: editingPartner.name,
+          email: editingPartner.email,
+          link: editingPartner.link,
+          status: "active"
+        })
+      });
+
+      if (res.ok) {
+        alert("Parceiro atualizado com sucesso!");
+        setEditingPartnerId(null);
+        loadData(token);
+      } else {
+        alert("Erro ao atualizar parceiro");
+      }
+    } catch (error) {
+      console.error("Erro ao atualizar parceiro:", error);
+      alert("Erro ao atualizar parceiro");
     }
   };
 
@@ -401,6 +458,117 @@ export default function AdminDashboard() {
                 </button>
               </div>
 
+              {/* Edit Partner Modal */}
+              {editingPartnerId && (
+                <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+                  <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full max-h-96 overflow-y-auto">
+                    <div className="p-6">
+                      <h2 className="text-2xl font-bold text-gray-800 mb-6">Editar Parceiro</h2>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                        <input
+                          type="text"
+                          placeholder="Nome"
+                          value={editingPartner.name}
+                          onChange={(e) => setEditingPartner({...editingPartner, name: e.target.value})}
+                          className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+                        />
+                        <input
+                          type="email"
+                          placeholder="Email"
+                          value={editingPartner.email}
+                          onChange={(e) => setEditingPartner({...editingPartner, email: e.target.value})}
+                          className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+                        />
+                        <input
+                          type="text"
+                          placeholder="Link (slug)"
+                          value={editingPartner.link}
+                          onChange={(e) => setEditingPartner({...editingPartner, link: e.target.value})}
+                          className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+                        />
+                        <input
+                          type="text"
+                          placeholder="Título"
+                          value={editingPartner.title}
+                          onChange={(e) => setEditingPartner({...editingPartner, title: e.target.value})}
+                          className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+                        />
+                        <div>
+                          <label className="block text-sm font-medium mb-1">Cor Primária</label>
+                          <input
+                            type="color"
+                            value={editingPartner.primaryColor}
+                            onChange={(e) => setEditingPartner({...editingPartner, primaryColor: e.target.value})}
+                            className="w-full h-10 rounded-lg cursor-pointer border border-gray-300"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-sm font-medium mb-1">Cor Acentuada</label>
+                          <input
+                            type="color"
+                            value={editingPartner.accentColor}
+                            onChange={(e) => setEditingPartner({...editingPartner, accentColor: e.target.value})}
+                            className="w-full h-10 rounded-lg cursor-pointer border border-gray-300"
+                          />
+                        </div>
+                      </div>
+
+                      <div className="mb-6">
+                        <label className="block text-sm font-medium mb-2">Páginas Habilitadas</label>
+                        <div className="flex flex-wrap gap-3">
+                          {["automovel", "residencial", "vida", "imobiliario", "rc-profissional", "consorcio", "motos_eletricas", "viagem", "condominio", "maquinas_equipamentos"].map(page => {
+                            const labels: Record<string, string> = {
+                              automovel: "Automóvel",
+                              residencial: "Residencial",
+                              vida: "Vida",
+                              imobiliario: "Imobiliário",
+                              "rc-profissional": "RC Prof",
+                              consorcio: "Consórcio",
+                              motos_eletricas: "Motos Elétricas",
+                              viagem: "Viagem",
+                              condominio: "Condomínio",
+                              maquinas_equipamentos: "Máquinas e Equipamentos"
+                            };
+                            return (
+                              <label key={page} className="flex items-center gap-2">
+                                <input
+                                  type="checkbox"
+                                  checked={editingPartner.enabledPages.includes(page)}
+                                  onChange={(e) => {
+                                    if (e.target.checked) {
+                                      setEditingPartner({...editingPartner, enabledPages: [...editingPartner.enabledPages, page]});
+                                    } else {
+                                      setEditingPartner({...editingPartner, enabledPages: editingPartner.enabledPages.filter(p => p !== page)});
+                                    }
+                                  }}
+                                  className="w-4 h-4"
+                                />
+                                <span className="text-gray-700 text-sm">{labels[page]}</span>
+                              </label>
+                            );
+                          })}
+                        </div>
+                      </div>
+
+                      <div className="flex gap-3 justify-end">
+                        <button
+                          onClick={() => setEditingPartnerId(null)}
+                          className="px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+                        >
+                          Cancelar
+                        </button>
+                        <button
+                          onClick={saveEditPartner}
+                          className="px-6 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors flex items-center gap-2"
+                        >
+                          <Check size={18} /> Salvar Alterações
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+
               {/* Partners List */}
               <div className="bg-white p-6 rounded-lg shadow overflow-x-auto">
                 <h2 className="text-xl font-bold text-gray-800 mb-4">Parceiros Cadastrados</h2>
@@ -421,7 +589,10 @@ export default function AdminDashboard() {
                         <td className="p-3">{aff.email}</td>
                         <td className="p-3"><code className="bg-gray-100 px-2 py-1 rounded">/{aff.link}</code></td>
                         <td className="p-3"><span className="bg-green-100 text-green-700 px-2 py-1 rounded text-sm">Ativo</span></td>
-                        <td className="p-3">
+                        <td className="p-3 flex gap-2">
+                          <button onClick={() => startEditPartner(aff)} className="text-blue-600 hover:text-blue-700 flex items-center gap-1">
+                            <Edit2 size={16} /> Editar
+                          </button>
                           <button onClick={() => deletePartner(aff.id)} className="text-red-600 hover:text-red-700">Deletar</button>
                         </td>
                       </tr>
