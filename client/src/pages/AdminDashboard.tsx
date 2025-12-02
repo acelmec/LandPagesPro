@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useLocation } from "wouter";
-import { LogOut, Users, Eye, Settings, TrendingUp, BarChart3, Menu, X, Edit2, Check } from "lucide-react";
+import { LogOut, Users, Eye, Settings, TrendingUp, BarChart3, Menu, X, Edit2, Check, Copy, ChevronDown } from "lucide-react";
 import AdminAnalytics from "./AdminAnalytics";
 import AdminSettings from "./AdminSettings";
 import AdminBrokerConfig from "./AdminBrokerConfig";
@@ -72,6 +72,10 @@ export default function AdminDashboard() {
     description: "",
     enabledPages: ["automovel", "residencial", "vida"]
   });
+
+  // Show links modal
+  const [showLinksModal, setShowLinksModal] = useState<string | null>(null);
+  const [affiliateConfig, setAffiliateConfig] = useState<any>(null);
 
   // Settings states
   const [smtpConfig, setSmtpConfig] = useState({ host: "", port: 587, user: "", password: "", fromEmail: "" });
@@ -218,6 +222,38 @@ export default function AdminDashboard() {
     } catch (error) {
       console.error("Erro ao deletar parceiro:", error);
     }
+  };
+
+  const openLinksModal = async (affiliateLink: string) => {
+    setShowLinksModal(affiliateLink);
+    try {
+      const res = await fetch(`/api/affiliate-config/${affiliateLink}`, {
+        headers: { "Authorization": `Bearer ${token}` }
+      });
+      const data = await res.json();
+      setAffiliateConfig(data);
+    } catch (error) {
+      console.error("Erro ao buscar config:", error);
+      setAffiliateConfig({ enabledPages: ["automovel", "residencial", "vida"] });
+    }
+  };
+
+  const copyToClipboard = (text: string) => {
+    navigator.clipboard.writeText(text);
+    alert("Link copiado!");
+  };
+
+  const productLabels: Record<string, string> = {
+    automovel: "Automóvel",
+    residencial: "Residencial",
+    vida: "Vida",
+    imobiliario: "Imobiliário",
+    "rc-profissional": "RC Profissional",
+    consorcio: "Consórcio",
+    motos_eletricas: "Motos Elétricas",
+    viagem: "Viagem",
+    condominio: "Condomínio",
+    maquinas_equipamentos: "Máquinas e Equipamentos"
   };
 
   // Calcular métricas
@@ -569,6 +605,65 @@ export default function AdminDashboard() {
                 </div>
               )}
 
+              {/* Links Modal */}
+              {showLinksModal && (
+                <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+                  <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full max-h-96 overflow-y-auto">
+                    <div className="p-6">
+                      <h2 className="text-2xl font-bold text-gray-800 mb-6">Links de Afiliado - {showLinksModal}</h2>
+                      
+                      <div className="space-y-4 mb-6">
+                        <div className="border border-gray-300 rounded-lg p-4">
+                          <h3 className="font-semibold text-gray-700 mb-2">Página Inicial (Perfil)</h3>
+                          <div className="flex items-center justify-between bg-gray-50 p-3 rounded">
+                            <code className="text-sm">{window.location.origin}/{showLinksModal}</code>
+                            <button 
+                              onClick={() => copyToClipboard(`${window.location.origin}/${showLinksModal}`)}
+                              className="text-blue-600 hover:text-blue-700 flex items-center gap-1"
+                            >
+                              <Copy size={16} /> Copiar
+                            </button>
+                          </div>
+                        </div>
+
+                        <div className="border border-gray-300 rounded-lg p-4">
+                          <h3 className="font-semibold text-gray-700 mb-3">Links de Produtos</h3>
+                          <div className="space-y-2">
+                            {affiliateConfig?.enabledPages && affiliateConfig.enabledPages.length > 0 ? (
+                              affiliateConfig.enabledPages.map((page: string) => (
+                                <div key={page} className="flex items-center justify-between bg-gray-50 p-3 rounded">
+                                  <div>
+                                    <p className="text-sm font-medium text-gray-700">{productLabels[page]}</p>
+                                    <code className="text-xs text-gray-600">{window.location.origin}/{showLinksModal}/produtos/{page}</code>
+                                  </div>
+                                  <button 
+                                    onClick={() => copyToClipboard(`${window.location.origin}/${showLinksModal}/produtos/${page}`)}
+                                    className="text-blue-600 hover:text-blue-700 flex items-center gap-1 flex-shrink-0"
+                                  >
+                                    <Copy size={16} /> Copiar
+                                  </button>
+                                </div>
+                              ))
+                            ) : (
+                              <p className="text-gray-500 text-sm">Nenhum produto habilitado</p>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="flex justify-end">
+                        <button
+                          onClick={() => setShowLinksModal(null)}
+                          className="px-6 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors"
+                        >
+                          Fechar
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+
               {/* Partners List */}
               <div className="bg-white p-6 rounded-lg shadow overflow-x-auto">
                 <h2 className="text-xl font-bold text-gray-800 mb-4">Parceiros Cadastrados</h2>
@@ -577,7 +672,7 @@ export default function AdminDashboard() {
                     <tr>
                       <th className="text-left p-3 text-gray-700">Nome</th>
                       <th className="text-left p-3 text-gray-700">Email</th>
-                      <th className="text-left p-3 text-gray-700">Link</th>
+                      <th className="text-left p-3 text-gray-700">Link Página</th>
                       <th className="text-left p-3 text-gray-700">Status</th>
                       <th className="text-left p-3 text-gray-700">Ação</th>
                     </tr>
@@ -590,6 +685,9 @@ export default function AdminDashboard() {
                         <td className="p-3"><code className="bg-gray-100 px-2 py-1 rounded">/{aff.link}</code></td>
                         <td className="p-3"><span className="bg-green-100 text-green-700 px-2 py-1 rounded text-sm">Ativo</span></td>
                         <td className="p-3 flex gap-2">
+                          <button onClick={() => openLinksModal(aff.link)} className="text-green-600 hover:text-green-700 flex items-center gap-1">
+                            <ChevronDown size={16} /> Links
+                          </button>
                           <button onClick={() => startEditPartner(aff)} className="text-blue-600 hover:text-blue-700 flex items-center gap-1">
                             <Edit2 size={16} /> Editar
                           </button>
