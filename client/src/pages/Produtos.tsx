@@ -1,4 +1,4 @@
-import { Car, Home, Heart, Building, Zap, Users, Bike, TrendingUp, Leaf, Plane, Building2 } from "lucide-react";
+import { Car, Home, Heart, Building, Zap, Users, Bike, TrendingUp, Leaf, Plane, Building2, Wrench } from "lucide-react";
 import { ProductCard } from "../components/ProductCard";
 
 export default function Produtos() {
@@ -65,6 +65,13 @@ export default function Produtos() {
       description: "Proteção da estrutura do condomínio com cobertura ampla e segurança coletiva.",
       icon: Building2,
       color: "bg-blue-700"
+    },
+    {
+      id: "maquinas_equipamentos",
+      title: "Máquinas e Equipamentos",
+      description: "Proteção para máquinas agrícolas, construção civil e equipamentos industriais.",
+      icon: Wrench,
+      color: "bg-orange-600"
     }
   ];
 

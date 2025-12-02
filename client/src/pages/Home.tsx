@@ -1,6 +1,6 @@
 import { Link } from "wouter";
 import { useState, useEffect } from "react";
-import { Car, Home as HomeIcon, Heart, Building, Zap, Users, Plane, Bike, Building2, ChevronLeft, ChevronRight } from "lucide-react";
+import { Car, Home as HomeIcon, Heart, Building, Zap, Users, Plane, Bike, Building2, Wrench, ChevronLeft, ChevronRight } from "lucide-react";
 import { ProductCard } from "../components/ProductCard";
 import heroImage from "@assets/generated_images/navy-white_corporate_gradient_hero.png";
 import teamImage from "@assets/generated_images/professional_office_team_photo.png";
@@ -94,6 +94,13 @@ export default function HomePage() {
       description: "Proteção da estrutura do condomínio com cobertura ampla e segurança coletiva.",
       icon: Building2,
       color: "bg-blue-700"
+    },
+    {
+      id: "maquinas_equipamentos",
+      title: "Máquinas e Equipamentos",
+      description: "Proteção para máquinas agrícolas, construção civil e equipamentos industriais.",
+      icon: Wrench,
+      color: "bg-orange-600"
     },
     {
       id: "negocios",

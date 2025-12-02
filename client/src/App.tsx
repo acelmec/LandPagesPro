@@ -19,6 +19,7 @@ import Consorcio from "@/pages/Consorcio";
 import MotosEletricas from "@/pages/MotosEletricas";
 import Viagem from "@/pages/Viagem";
 import Condominio from "@/pages/Condominio";
+import MaquinasEquipamentos from "@/pages/MaquinasEquipamentos";
 import Privacidade from "@/pages/Privacidade";
 import LGPD from "@/pages/LGPD";
 import AdminLogin from "@/pages/AdminLogin";
@@ -40,6 +41,7 @@ function Router() {
       <Route path="/produtos/motos_eletricas" component={MotosEletricas} />
       <Route path="/produtos/viagem" component={Viagem} />
       <Route path="/produtos/condominio" component={Condominio} />
+      <Route path="/produtos/maquinas_equipamentos" component={MaquinasEquipamentos} />
       <Route path="/produtos/imobiliario" component={Imobiliario} />
       <Route path="/produtos/rc-profissional" component={RCProfissional} />
       <Route path="/produtos/consorcio" component={Consorcio} />
@@ -58,6 +60,7 @@ function Router() {
       <Route path="/:produtor/produtos/motos_eletricas" component={MotosEletricas} />
       <Route path="/:produtor/produtos/viagem" component={Viagem} />
       <Route path="/:produtor/produtos/condominio" component={Condominio} />
+      <Route path="/:produtor/produtos/maquinas_equipamentos" component={MaquinasEquipamentos} />
       <Route path="/:produtor/produtos/imobiliario" component={Imobiliario} />
       <Route path="/:produtor/produtos/rc-profissional" component={RCProfissional} />
       <Route path="/:produtor/produtos/consorcio" component={Consorcio} />
