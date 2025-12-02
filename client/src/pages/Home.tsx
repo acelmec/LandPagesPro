@@ -1,6 +1,6 @@
 import { Link } from "wouter";
 import { useState, useEffect } from "react";
-import { Car, Home as HomeIcon, Heart, Building, Zap, Users, Plane, Bike, ChevronLeft, ChevronRight } from "lucide-react";
+import { Car, Home as HomeIcon, Heart, Building, Zap, Users, Plane, Bike, Building2, ChevronLeft, ChevronRight } from "lucide-react";
 import { ProductCard } from "../components/ProductCard";
 import heroImage from "@assets/generated_images/navy-white_corporate_gradient_hero.png";
 import teamImage from "@assets/generated_images/professional_office_team_photo.png";
@@ -87,6 +87,13 @@ export default function HomePage() {
       description: "Viaje protegido com cobertura médica e assistência global.",
       icon: Plane,
       color: "bg-cyan-600"
+    },
+    {
+      id: "condominio",
+      title: "Seguro de Condomínio",
+      description: "Proteção da estrutura do condomínio com cobertura ampla e segurança coletiva.",
+      icon: Building2,
+      color: "bg-blue-700"
     },
     {
       id: "negocios",

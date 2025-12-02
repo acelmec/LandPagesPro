@@ -1,4 +1,4 @@
-import { Car, Home, Heart, Building, Zap, Users, Bike, TrendingUp, Leaf } from "lucide-react";
+import { Car, Home, Heart, Building, Zap, Users, Bike, TrendingUp, Leaf, Plane, Building2 } from "lucide-react";
 import { ProductCard } from "../components/ProductCard";
 
 export default function Produtos() {
@@ -44,6 +44,27 @@ export default function Produtos() {
       description: "Realizar seus sonhos com planos de consórcio flexíveis e assessoria especializada.",
       icon: TrendingUp,
       color: "bg-green-600"
+    },
+    {
+      id: "motos_eletricas",
+      title: "Motos Elétricas",
+      description: "Proteção especial para sua moto elétrica com cobertura de bateria.",
+      icon: Bike,
+      color: "bg-yellow-600"
+    },
+    {
+      id: "viagem",
+      title: "Seguro Viagem",
+      description: "Viaje protegido com cobertura médica e assistência global.",
+      icon: Plane,
+      color: "bg-cyan-600"
+    },
+    {
+      id: "condominio",
+      title: "Seguro de Condomínio",
+      description: "Proteção da estrutura do condomínio com cobertura ampla e segurança coletiva.",
+      icon: Building2,
+      color: "bg-blue-700"
     }
   ];
 
