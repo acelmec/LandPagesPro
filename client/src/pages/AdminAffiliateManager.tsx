@@ -32,7 +32,11 @@ export default function AdminAffiliateManager() {
     { id: "vida", title: "Seguro de Vida" },
     { id: "imobiliario", title: "Seguro Imobiliário" },
     { id: "rc-profissional", title: "RC Profissional" },
-    { id: "consorcio", title: "Consórcios" }
+    { id: "consorcio", title: "Consórcios" },
+    { id: "motos_eletricas", title: "Motos Elétricas" },
+    { id: "viagem", title: "Seguro Viagem" },
+    { id: "condominio", title: "Seguro de Condomínio" },
+    { id: "maquinas_equipamentos", title: "Máquinas e Equipamentos" }
   ];
 
   useEffect(() => {
