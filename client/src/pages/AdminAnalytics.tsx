@@ -53,7 +53,7 @@ export default function AdminAnalytics({
 
   const productData = analytics.topProducts.map(([name, visits]) => ({ name, visits }));
   const affiliateData = analytics.topAffiliates;
-  const regionData = analytics.topRegions.map(([name, visits]) => ({ name, visits }));
+  const regionData = analytics.topRegions;
   const deviceData = [
     { name: "Mobile", value: analytics.deviceBreakdown.mobile },
     { name: "Desktop", value: analytics.deviceBreakdown.desktop },
