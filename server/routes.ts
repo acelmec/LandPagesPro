@@ -178,6 +178,45 @@ export async function registerRoutes(
     }
   });
 
+  app.get("/api/analytics", async (req, res) => {
+    try {
+      const token = req.headers.authorization?.split(" ")[1];
+      if (!token || !verifyToken(token)) {
+        return res.status(401).json({ error: "Unauthorized" });
+      }
+
+      const visits = await storage.getAllVisits();
+      const affiliates = await storage.listAffiliates();
+
+      // Agregar dados
+      const pageStats: Record<string, number> = {};
+      const deviceStats: Record<string, number> = { mobile: 0, desktop: 0, tablet: 0 };
+      const affiliateStats: Record<string, number> = {};
+
+      visits.forEach(visit => {
+        pageStats[visit.page] = (pageStats[visit.page] || 0) + 1;
+        affiliateStats[visit.affiliateLink] = (affiliateStats[visit.affiliateLink] || 0) + 1;
+        
+        const device = visit.userAgent?.includes("mobile") ? "mobile" : 
+                      visit.userAgent?.includes("tablet") ? "tablet" : "desktop";
+        deviceStats[device]++;
+      });
+
+      res.json({
+        totalVisits: visits.length,
+        topPages: Object.entries(pageStats).sort(([, a], [, b]) => b - a).slice(0, 10),
+        deviceBreakdown: deviceStats,
+        affiliatePerformance: Object.entries(affiliateStats).map(([link, count]) => ({
+          link,
+          name: affiliates.find(a => a.link === link)?.name || link,
+          visits: count
+        }))
+      });
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch analytics" });
+    }
+  });
+
   // ============= SMTP CONFIG ROUTES =============
   app.get("/api/smtp-config", async (req, res) => {
     try {

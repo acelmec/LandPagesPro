@@ -45,6 +45,14 @@ function Router() {
       <Route path="/admin/meu-perfil" component={AffiliateProfile} />
       <Route path="/admin/ativar-paginas" component={AdminAffiliateManager} />
       <Route path="/admin/produtor-dashboard" component={AdminProducerDashboard} />
+      {/* Affiliate product pages with tracking */}
+      <Route path="/:produtor/produtos/automovel" component={Automovel} />
+      <Route path="/:produtor/produtos/residencial" component={Residencial} />
+      <Route path="/:produtor/produtos/vida" component={Vida} />
+      <Route path="/:produtor/produtos/imobiliario" component={Imobiliario} />
+      <Route path="/:produtor/produtos/rc-profissional" component={RCProfissional} />
+      <Route path="/:produtor/produtos/consorcio" component={Consorcio} />
+      {/* Affiliate pages */}
       <Route path="/:produtor" component={AffiliateProfilePage} />
       {/* Fallback to 404 */}
       <Route component={NotFound} />

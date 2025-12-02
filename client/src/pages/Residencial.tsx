@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Shield, Zap, Droplets, ChevronDown } from "lucide-react";
-import { Link } from "wouter";
+import { Link, useRoute } from "wouter";
+import { trackVisit } from "@/lib/tracking";
 
 interface FAQItem {
   question: string;
@@ -8,6 +9,14 @@ interface FAQItem {
 }
 
 export default function Residencial() {
+  const [, params] = useRoute("/:produtor/produtos/:produto");
+  
+  // Rastrear visita quando em contexto de afiliado
+  useEffect(() => {
+    if (params?.produtor && params?.produto) {
+      trackVisit(params.produtor, `/${params.produtor}/produtos/residencial`);
+    }
+  }, [params?.produtor, params?.produto]);
   const [openFAQ, setOpenFAQ] = useState<number | null>(null);
 
   const faqItems: FAQItem[] = [

@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Building2, FileText, Shield, ChevronDown } from "lucide-react";
-import { Link } from "wouter";
+import { Link, useRoute } from "wouter";
+import { trackVisit } from "@/lib/tracking";
 
 interface FAQItem {
   question: string;
@@ -8,6 +9,12 @@ interface FAQItem {
 }
 
 export default function Imobiliario() {
+  const [, params] = useRoute("/:produtor/produtos/:produto");
+  useEffect(() => {
+    if (params?.produtor && params?.produto) {
+      trackVisit(params.produtor, `/${params.produtor}/produtos/imobiliario`);
+    }
+  }, [params?.produtor, params?.produto]);
   const [openFAQ, setOpenFAQ] = useState<number | null>(null);
 
   const faqItems: FAQItem[] = [

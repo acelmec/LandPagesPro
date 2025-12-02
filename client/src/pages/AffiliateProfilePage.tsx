@@ -2,6 +2,7 @@ import { useRoute } from "wouter";
 import { useState, useEffect } from "react";
 import { Car, Home as HomeIcon, Heart, Building, Zap, TrendingUp } from "lucide-react";
 import { Link } from "wouter";
+import { trackVisit } from "@/lib/tracking";
 
 interface AffiliateConfig {
   name: string;
@@ -28,17 +29,8 @@ export default function AffiliateProfilePage() {
             return fetch(`/api/affiliate-config/${affiliate.id}`)
               .then(res => res.json())
               .then(config => {
-                // Registrar visitante
-                fetch('/api/visits', {
-                  method: 'POST',
-                  headers: { 'Content-Type': 'application/json' },
-                  body: JSON.stringify({
-                    affiliateLink: params.produtor,
-                    page: window.location.pathname,
-                    userAgent: navigator.userAgent,
-                    ipAddress: ''
-                  })
-                }).catch(err => console.error('Visit tracking error:', err));
+                // Registrar visitante com tracking melhorado
+                trackVisit(params.produtor, window.location.pathname);
 
                 setConfig({
                   name: affiliate.name || "Produtor",
@@ -123,21 +115,14 @@ export default function AffiliateProfilePage() {
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {availableProducts.map(product => {
                 const ProductIcon = product.icon;
+                // Usar link com contexto do produtor para rastreamento
+                const affiliateProductPath = `/${params?.produtor}/produtos/${product.id}`;
                 return (
-                  <Link key={product.id} href={product.path}>
+                  <Link key={product.id} href={affiliateProductPath}>
                     <a 
                       className="block group"
                       data-testid={`card-affiliate-product-${product.id}`}
-                      onClick={() => {
-                        const visits = JSON.parse(localStorage.getItem("visits") || "[]");
-                        visits.push({
-                          id: "v" + Date.now(),
-                          affiliateLink: params?.produtor,
-                          page: product.path,
-                          date: new Date().toLocaleString()
-                        });
-                        localStorage.setItem("visits", JSON.stringify(visits));
-                      }}
+                      onClick={() => trackVisit(params?.produtor || "", affiliateProductPath)}
                     >
                       <div className="bg-white border-2 border-gray-200 p-8 rounded-xl hover:shadow-lg transition-all duration-300 hover:-translate-y-1 h-full">
                         <div
