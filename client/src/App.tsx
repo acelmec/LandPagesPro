@@ -26,12 +26,11 @@ import AffiliateProfile from "@/pages/AffiliateProfile";
 import AffiliateProfilePage from "@/pages/AffiliateProfilePage";
 import AdminAffiliateManager from "@/pages/AdminAffiliateManager";
 import AdminProducerDashboard from "@/pages/AdminProducerDashboard";
-import HomeCarousel from "@/pages/HomeCarousel";
 
 function Router() {
   return (
     <Switch>
-      <Route path="/" component={HomeCarousel} />
+      <Route path="/" component={HomePage} />
       <Route path="/sobre" component={Sobre} />
       <Route path="/produtos" component={Produtos} />
       <Route path="/produtos/automovel" component={Automovel} />
