@@ -1,7 +1,7 @@
 import { db } from "./db";
-import { admins, affiliates, affiliateConfigs, visits, smtpConfigs } from "@shared/schema";
+import { admins, affiliates, affiliateConfigs, visits, smtpConfigs, whatsappConfigs } from "@shared/schema";
 import { eq, desc } from "drizzle-orm";
-import type { Admin, AdminInsert, Affiliate, AffiliateInsert, AffiliateConfig, AffiliateConfigInsert, Visit, VisitInsert, SmtpConfig, SmtpConfigInsert } from "@shared/schema";
+import type { Admin, AdminInsert, Affiliate, AffiliateInsert, AffiliateConfig, AffiliateConfigInsert, Visit, VisitInsert, SmtpConfig, SmtpConfigInsert, WhatsappConfig, WhatsappConfigInsert } from "@shared/schema";
 
 export interface IStorage {
   // Admin operations
@@ -29,6 +29,10 @@ export interface IStorage {
   // SMTP Config
   getSMTPConfig(): Promise<SmtpConfig | undefined>;
   updateSMTPConfig(config: SmtpConfigInsert): Promise<SmtpConfig>;
+  
+  // WhatsApp Config
+  getWhatsappConfig(): Promise<WhatsappConfig | undefined>;
+  updateWhatsappConfig(config: WhatsappConfigInsert): Promise<WhatsappConfig>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -117,6 +121,23 @@ export class DatabaseStorage implements IStorage {
       return result[0];
     } else {
       const result = await db.insert(smtpConfigs).values(config).returning();
+      return result[0];
+    }
+  }
+
+  // WhatsApp Config
+  async getWhatsappConfig(): Promise<WhatsappConfig | undefined> {
+    const result = await db.select().from(whatsappConfigs).limit(1);
+    return result[0];
+  }
+
+  async updateWhatsappConfig(config: WhatsappConfigInsert): Promise<WhatsappConfig> {
+    const existing = await this.getWhatsappConfig();
+    if (existing) {
+      const result = await db.update(whatsappConfigs).set(config).where(eq(whatsappConfigs.id, existing.id)).returning();
+      return result[0];
+    } else {
+      const result = await db.insert(whatsappConfigs).values(config).returning();
       return result[0];
     }
   }

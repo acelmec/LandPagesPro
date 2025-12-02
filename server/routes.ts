@@ -1,9 +1,10 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { loginSchema, affiliateInsertSchema, affiliateConfigInsertSchema, visitInsertSchema, smtpConfigInsertSchema } from "@shared/schema";
+import { loginSchema, affiliateInsertSchema, affiliateConfigInsertSchema, visitInsertSchema, smtpConfigInsertSchema, whatsappConfigInsertSchema } from "@shared/schema";
 import { generateToken, verifyToken } from "./auth";
 import bcrypt from "bcryptjs";
+import nodemailer from "nodemailer";
 
 export async function registerRoutes(
   httpServer: Server,
@@ -244,6 +245,95 @@ export async function registerRoutes(
       res.json(config);
     } catch (error) {
       res.status(400).json({ error: "Invalid request" });
+    }
+  });
+
+  app.post("/api/test-smtp", async (req, res) => {
+    try {
+      const token = req.headers.authorization?.split(" ")[1];
+      if (!token || !verifyToken(token)) {
+        return res.status(401).json({ error: "Unauthorized" });
+      }
+
+      const config = await storage.getSMTPConfig();
+      if (!config) {
+        return res.status(404).json({ error: "SMTP não configurado" });
+      }
+
+      const transporter = nodemailer.createTransport({
+        host: config.host,
+        port: config.port,
+        secure: config.port === 465,
+        auth: { user: config.user, pass: config.password }
+      });
+
+      await transporter.sendMail({
+        from: config.fromEmail,
+        to: config.user,
+        subject: "Teste de SMTP - Corretora de Seguros",
+        html: "<h2>✅ Configuração SMTP funcionando!</h2><p>Este é um email de teste da sua corretora.</p>"
+      });
+
+      res.json({ success: true, message: "Email de teste enviado com sucesso!" });
+    } catch (error: any) {
+      res.status(400).json({ error: error.message || "Erro ao enviar email" });
+    }
+  });
+
+  // ============= WHATSAPP CONFIG ROUTES =============
+  app.get("/api/whatsapp-config", async (req, res) => {
+    try {
+      const token = req.headers.authorization?.split(" ")[1];
+      if (!token || !verifyToken(token)) {
+        return res.status(401).json({ error: "Unauthorized" });
+      }
+
+      const config = await storage.getWhatsappConfig();
+      res.json(config || {});
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch WhatsApp config" });
+    }
+  });
+
+  app.patch("/api/whatsapp-config", async (req, res) => {
+    try {
+      const token = req.headers.authorization?.split(" ")[1];
+      if (!token || !verifyToken(token)) {
+        return res.status(401).json({ error: "Unauthorized" });
+      }
+
+      const body = whatsappConfigInsertSchema.parse(req.body);
+      const config = await storage.updateWhatsappConfig(body);
+      res.json(config);
+    } catch (error) {
+      res.status(400).json({ error: "Invalid request" });
+    }
+  });
+
+  app.post("/api/test-whatsapp", async (req, res) => {
+    try {
+      const token = req.headers.authorization?.split(" ")[1];
+      if (!token || !verifyToken(token)) {
+        return res.status(401).json({ error: "Unauthorized" });
+      }
+
+      const config = await storage.getWhatsappConfig();
+      if (!config) {
+        return res.status(404).json({ error: "WhatsApp não configurado" });
+      }
+
+      const response = await fetch(`${config.apiUrl}/status`, {
+        method: "GET",
+        headers: { "Authorization": `Bearer ${config.apiKey}` }
+      });
+
+      if (!response.ok) {
+        throw new Error("Falha ao conectar com API Evolution");
+      }
+
+      res.json({ success: true, message: "WhatsApp Evolution API conectada com sucesso!" });
+    } catch (error: any) {
+      res.status(400).json({ error: error.message || "Erro ao conectar com WhatsApp" });
     }
   });
 

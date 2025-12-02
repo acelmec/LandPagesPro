@@ -77,6 +77,20 @@ export const smtpConfigInsertSchema = createInsertSchema(smtpConfigs).omit({ id:
 export type SmtpConfigInsert = z.infer<typeof smtpConfigInsertSchema>;
 export type SmtpConfig = typeof smtpConfigs.$inferSelect;
 
+// ============= WHATSAPP EVOLUTION CONFIG TABLE =============
+export const whatsappConfigs = pgTable("whatsapp_configs", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  apiUrl: varchar("api_url", { length: 255 }).notNull(),
+  apiKey: varchar("api_key", { length: 255 }).notNull(),
+  instanceName: varchar("instance_name", { length: 255 }).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const whatsappConfigInsertSchema = createInsertSchema(whatsappConfigs).omit({ id: true, createdAt: true, updatedAt: true });
+export type WhatsappConfigInsert = z.infer<typeof whatsappConfigInsertSchema>;
+export type WhatsappConfig = typeof whatsappConfigs.$inferSelect;
+
 // ============= LOGIN REQUEST SCHEMA =============
 export const loginSchema = z.object({
   email: z.string().email(),

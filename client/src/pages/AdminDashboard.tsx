@@ -57,6 +57,16 @@ export default function AdminDashboard() {
     enabledPages: ["automovel", "residencial", "vida"]
   });
 
+  // Edit partner pages modal
+  const [editingPartnerId, setEditingPartnerId] = useState<string | null>(null);
+  const [editingPages, setEditingPages] = useState<string[]>([]);
+
+  // Settings states
+  const [smtpConfig, setSmtpConfig] = useState({ host: "", port: 587, user: "", password: "", fromEmail: "" });
+  const [whatsappConfig, setWhatsappConfig] = useState({ apiUrl: "", apiKey: "", instanceName: "" });
+  const [smtpTestResult, setSmtpTestResult] = useState("");
+  const [whatsappTestResult, setWhatsappTestResult] = useState("");
+
   useEffect(() => {
     const adminToken = localStorage.getItem("adminToken");
     if (!adminToken) {
