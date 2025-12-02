@@ -186,46 +186,75 @@ export async function registerRoutes(
         return res.status(401).json({ error: "Unauthorized" });
       }
 
+      const { period = "30", affiliateFilter = "" } = req.query;
+      const periodDays = parseInt(period as string) || 30;
+      const affiliateFilterStr = (affiliateFilter as string) || "";
+
       const visits = await storage.getAllVisits();
       const affiliates = await storage.listAffiliates();
       const now = new Date();
-      const thisMonthStart = new Date(now.getFullYear(), now.getMonth(), 1);
-      const threeMonthsAgo = new Date(now.getFullYear(), now.getMonth() - 3, 1);
+      const periodStart = new Date(now.getTime() - periodDays * 24 * 60 * 60 * 1000);
 
-      // Filtrar visitas do mês e últimos 3 meses
-      const thisMonthVisits = visits.filter(v => new Date(v.createdAt) >= thisMonthStart);
-      const threeMonthVisits = visits.filter(v => new Date(v.createdAt) >= threeMonthsAgo);
+      // Filtrar por período e afiliado
+      let filteredVisits = visits.filter(v => new Date(v.createdAt) >= periodStart);
+      if (affiliateFilterStr) {
+        filteredVisits = filteredVisits.filter(v => v.affiliateLink === affiliateFilterStr);
+      }
 
       // Agregar dados
       const pageStats: Record<string, number> = {};
       const deviceStats: Record<string, number> = { mobile: 0, desktop: 0, tablet: 0 };
       const affiliateStats: Record<string, number> = {};
-      const locationStats: Record<string, number> = {};
+      const stateStats: Record<string, number> = {};
 
-      visits.forEach(visit => {
+      filteredVisits.forEach(visit => {
         pageStats[visit.page] = (pageStats[visit.page] || 0) + 1;
         affiliateStats[visit.affiliateLink] = (affiliateStats[visit.affiliateLink] || 0) + 1;
-        locationStats[visit.location || "Brasil"] = (locationStats[visit.location || "Brasil"] || 0) + 1;
+        stateStats[visit.state || "BR"] = (stateStats[visit.state || "BR"] || 0) + 1;
         
         const device = visit.userAgent?.includes("mobile") ? "mobile" : 
                       visit.userAgent?.includes("tablet") ? "tablet" : "desktop";
         deviceStats[device]++;
       });
 
-      // Extrair produto da página (ex: "/produtor/produtos/automovel" → "automovel")
+      // Extrair e traduzir nomes de produtos
+      const productNames: Record<string, string> = {
+        automovel: "Seguro Automóvel",
+        residencial: "Seguro Residencial",
+        vida: "Seguro de Vida",
+        imobiliario: "Seguro Imobiliário",
+        "rc-profissional": "RC Profissional",
+        "rcprofissional": "RC Profissional",
+        consorcio: "Consórcios",
+      };
+
       const productStats: Record<string, number> = {};
       Object.entries(pageStats).forEach(([page, count]) => {
-        const match = page.match(/produtos\/(\w+)/);
-        const product = match ? match[1] : page;
-        productStats[product] = (productStats[product] || 0) + count;
+        const match = page.match(/produtos\/([^\/]+)/);
+        let product = match ? match[1] : page;
+        const productName = productNames[product] || product;
+        productStats[productName] = (productStats[productName] || 0) + count;
       });
 
+      // Mapa de estados brasileiros
+      const stateNames: Record<string, string> = {
+        "AC": "Acre", "AL": "Alagoas", "AP": "Amapá", "AM": "Amazonas",
+        "BA": "Bahia", "CE": "Ceará", "DF": "Distrito Federal", "ES": "Espírito Santo",
+        "GO": "Goiás", "MA": "Maranhão", "MT": "Mato Grosso", "MS": "Mato Grosso do Sul",
+        "MG": "Minas Gerais", "PA": "Pará", "PB": "Paraíba", "PR": "Paraná",
+        "PE": "Pernambuco", "PI": "Piauí", "RJ": "Rio de Janeiro", "RN": "Rio Grande do Norte",
+        "RS": "Rio Grande do Sul", "RO": "Rondônia", "RR": "Roraima", "SC": "Santa Catarina",
+        "SP": "São Paulo", "SE": "Sergipe", "TO": "Tocantins", "BR": "Brasil"
+      };
+
+      const topStates = Object.entries(stateStats)
+        .map(([code, count]) => [stateNames[code] || code, count] as [string, number])
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 5);
+
       res.json({
-        totalVisits: visits.length,
-        monthlyVisits: thisMonthVisits.length,
-        averageMonthlyVisits: Math.round(threeMonthVisits.length / 3),
+        totalVisits: filteredVisits.length,
         topProducts: Object.entries(productStats).sort(([, a], [, b]) => b - a).slice(0, 6),
-        topPages: Object.entries(pageStats).sort(([, a], [, b]) => b - a).slice(0, 10),
         topAffiliates: Object.entries(affiliateStats)
           .map(([link, count]) => ({
             link,
@@ -234,7 +263,7 @@ export async function registerRoutes(
           }))
           .sort((a, b) => b.visits - a.visits)
           .slice(0, 10),
-        topRegions: Object.entries(locationStats).sort(([, a], [, b]) => b - a).slice(0, 5),
+        topStates: topStates,
         deviceBreakdown: deviceStats
       });
     } catch (error) {

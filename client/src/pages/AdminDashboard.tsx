@@ -416,7 +416,7 @@ export default function AdminDashboard() {
 
           {/* Analytics Tab - Novo painel gráfico */}
           {activeTab === "analytics" && (
-            <AdminAnalytics token={token} visits={visits} />
+            <AdminAnalytics token={token} visits={visits} affiliates={affiliates} />
           )}
 
           {/* Settings Tab */}
