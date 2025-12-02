@@ -36,6 +36,18 @@ export async function registerRoutes(
     }
   });
 
+  app.get("/api/affiliates-by-link/:link", async (req, res) => {
+    try {
+      const affiliate = await storage.getAffiliateByLink(req.params.link);
+      if (!affiliate) {
+        return res.status(404).json({ error: "Affiliate not found" });
+      }
+      res.json(affiliate);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch affiliate" });
+    }
+  });
+
   app.post("/api/affiliates", async (req, res) => {
     try {
       const token = req.headers.authorization?.split(" ")[1];

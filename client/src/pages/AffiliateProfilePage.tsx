@@ -19,33 +19,45 @@ export default function AffiliateProfilePage() {
 
   useEffect(() => {
     if (params?.produtor) {
-      // Simular busca de config do afiliado
-      const affiliates = JSON.parse(localStorage.getItem("affiliates") || "[]");
-      const affiliate = affiliates.find((a: any) => a.link === params.produtor);
-      
-      if (affiliate) {
-        const savedConfig = JSON.parse(localStorage.getItem(`affiliateConfig_${affiliate.id}`) || "null");
-        
-        // Registrar visitante
-        const visits = JSON.parse(localStorage.getItem("visits") || "[]");
-        visits.push({
-          id: "v" + Date.now(),
-          affiliateLink: params.produtor,
-          page: window.location.pathname,
-          date: new Date().toLocaleString()
-        });
-        localStorage.setItem("visits", JSON.stringify(visits));
+      // Buscar afiliado do servidor
+      fetch(`/api/affiliates-by-link/${params.produtor}`)
+        .then(res => res.json())
+        .then(affiliate => {
+          if (affiliate && affiliate.id) {
+            // Buscar config do afiliado
+            return fetch(`/api/affiliate-config/${affiliate.id}`)
+              .then(res => res.json())
+              .then(config => {
+                // Registrar visitante
+                fetch('/api/visits', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({
+                    affiliateLink: params.produtor,
+                    page: window.location.pathname,
+                    userAgent: navigator.userAgent,
+                    ipAddress: ''
+                  })
+                }).catch(err => console.error('Visit tracking error:', err));
 
-        setConfig({
-          name: savedConfig?.name || affiliate.name,
-          title: savedConfig?.title || "Produtor de Seguros",
-          description: savedConfig?.description || "Especialista em soluções de proteção",
-          primaryColor: savedConfig?.primaryColor || "#001f3f",
-          accentColor: savedConfig?.accentColor || "#ffd700",
-          enabledPages: savedConfig?.enabledPages || ["automovel", "residencial", "vida"]
+                setConfig({
+                  name: affiliate.name || "Produtor",
+                  title: config?.title || "Produtor de Seguros",
+                  description: config?.description || "Especialista em soluções de proteção",
+                  primaryColor: config?.primaryColor || "#001f3f",
+                  accentColor: config?.accentColor || "#ffd700",
+                  enabledPages: config?.enabledPages || ["automovel", "residencial", "vida"]
+                });
+                setLoading(false);
+              });
+          } else {
+            setLoading(false);
+          }
+        })
+        .catch(err => {
+          console.error('Failed to fetch affiliate:', err);
+          setLoading(false);
         });
-      }
-      setLoading(false);
     }
   }, [params?.produtor]);
 
