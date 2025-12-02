@@ -1,7 +1,7 @@
 import { db } from "./db";
-import { admins, affiliates, affiliateConfigs, visits, smtpConfigs, whatsappConfigs, iaConfigs } from "@shared/schema";
+import { admins, affiliates, affiliateConfigs, visits, smtpConfigs, whatsappConfigs, iaConfigs, brokerConfigs, banners } from "@shared/schema";
 import { eq, desc } from "drizzle-orm";
-import type { Admin, AdminInsert, Affiliate, AffiliateInsert, AffiliateConfig, AffiliateConfigInsert, Visit, VisitInsert, SmtpConfig, SmtpConfigInsert, WhatsappConfig, WhatsappConfigInsert, IaConfig, IaConfigInsert } from "@shared/schema";
+import type { Admin, AdminInsert, Affiliate, AffiliateInsert, AffiliateConfig, AffiliateConfigInsert, Visit, VisitInsert, SmtpConfig, SmtpConfigInsert, WhatsappConfig, WhatsappConfigInsert, IaConfig, IaConfigInsert, BrokerConfig, BrokerConfigInsert, Banner, BannerInsert } from "@shared/schema";
 
 export interface IStorage {
   // Admin operations
@@ -37,6 +37,16 @@ export interface IStorage {
   // IA Config
   getIaConfig(): Promise<IaConfig | undefined>;
   updateIaConfig(config: IaConfigInsert): Promise<IaConfig>;
+  
+  // Broker Config
+  getBrokerConfig(): Promise<BrokerConfig | undefined>;
+  updateBrokerConfig(config: BrokerConfigInsert): Promise<BrokerConfig>;
+  
+  // Banners
+  getBanners(): Promise<Banner[]>;
+  createBanner(banner: BannerInsert): Promise<Banner>;
+  updateBanner(id: string, banner: Partial<BannerInsert>): Promise<Banner | undefined>;
+  deleteBanner(id: string): Promise<boolean>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -161,6 +171,43 @@ export class DatabaseStorage implements IStorage {
       const result = await db.insert(iaConfigs).values(config).returning();
       return result[0];
     }
+  }
+
+  // Broker Config
+  async getBrokerConfig(): Promise<BrokerConfig | undefined> {
+    const result = await db.select().from(brokerConfigs).limit(1);
+    return result[0];
+  }
+
+  async updateBrokerConfig(config: BrokerConfigInsert): Promise<BrokerConfig> {
+    const existing = await this.getBrokerConfig();
+    if (existing) {
+      const result = await db.update(brokerConfigs).set(config).where(eq(brokerConfigs.id, existing.id)).returning();
+      return result[0];
+    } else {
+      const result = await db.insert(brokerConfigs).values(config).returning();
+      return result[0];
+    }
+  }
+
+  // Banners
+  async getBanners(): Promise<Banner[]> {
+    return db.select().from(banners).orderBy(banners.order);
+  }
+
+  async createBanner(banner: BannerInsert): Promise<Banner> {
+    const result = await db.insert(banners).values(banner).returning();
+    return result[0];
+  }
+
+  async updateBanner(id: string, banner: Partial<BannerInsert>): Promise<Banner | undefined> {
+    const result = await db.update(banners).set(banner).where(eq(banners.id, id)).returning();
+    return result[0];
+  }
+
+  async deleteBanner(id: string): Promise<boolean> {
+    const result = await db.delete(banners).where(eq(banners.id, id));
+    return true;
   }
 }
 

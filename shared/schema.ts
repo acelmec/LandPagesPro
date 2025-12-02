@@ -107,6 +107,40 @@ export const iaConfigInsertSchema = createInsertSchema(iaConfigs).omit({ id: tru
 export type IaConfigInsert = z.infer<typeof iaConfigInsertSchema>;
 export type IaConfig = typeof iaConfigs.$inferSelect;
 
+// ============= BROKER CONFIG TABLE =============
+export const brokerConfigs = pgTable("broker_configs", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  logoUrl: varchar("logo_url", { length: 500 }).default("").notNull(),
+  name: varchar("name", { length: 255 }).notNull(),
+  address: text("address").default("").notNull(),
+  phone: varchar("phone", { length: 20 }).default("").notNull(),
+  email: varchar("email", { length: 255 }).default("").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const brokerConfigInsertSchema = createInsertSchema(brokerConfigs).omit({ id: true, createdAt: true, updatedAt: true });
+export type BrokerConfigInsert = z.infer<typeof brokerConfigInsertSchema>;
+export type BrokerConfig = typeof brokerConfigs.$inferSelect;
+
+// ============= BANNER TABLE =============
+export const banners = pgTable("banners", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  imageUrl: varchar("image_url", { length: 500 }).notNull(),
+  title: varchar("title", { length: 255 }).notNull(),
+  subtitle: text("subtitle").notNull(),
+  buttonText: varchar("button_text", { length: 100 }).notNull(),
+  buttonUrl: varchar("button_url", { length: 500 }).notNull(),
+  order: integer("order").default(0).notNull(),
+  transitionTime: integer("transition_time").default(5000).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const bannerInsertSchema = createInsertSchema(banners).omit({ id: true, createdAt: true, updatedAt: true });
+export type BannerInsert = z.infer<typeof bannerInsertSchema>;
+export type Banner = typeof banners.$inferSelect;
+
 // ============= LOGIN REQUEST SCHEMA =============
 export const loginSchema = z.object({
   email: z.string().email(),

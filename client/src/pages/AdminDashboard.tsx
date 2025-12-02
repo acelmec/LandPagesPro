@@ -3,6 +3,7 @@ import { useLocation } from "wouter";
 import { LogOut, Users, Eye, Settings, TrendingUp, BarChart3, Menu, X } from "lucide-react";
 import AdminAnalytics from "./AdminAnalytics";
 import AdminSettings from "./AdminSettings";
+import AdminBrokerConfig from "./AdminBrokerConfig";
 
 interface Affiliate {
   id: string;

@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { loginSchema, affiliateInsertSchema, affiliateConfigInsertSchema, visitInsertSchema, smtpConfigInsertSchema, whatsappConfigInsertSchema, iaConfigInsertSchema } from "@shared/schema";
+import { loginSchema, affiliateInsertSchema, affiliateConfigInsertSchema, visitInsertSchema, smtpConfigInsertSchema, whatsappConfigInsertSchema, iaConfigInsertSchema, brokerConfigInsertSchema, bannerInsertSchema } from "@shared/schema";
 import { generateToken, verifyToken } from "./auth";
 import bcrypt from "bcryptjs";
 import nodemailer from "nodemailer";
@@ -459,6 +459,88 @@ export async function registerRoutes(
       res.json({ success: true, message: `${config.provider.toUpperCase()} conectada com sucesso!` });
     } catch (error: any) {
       res.status(400).json({ error: error.message || "Erro ao conectar com IA" });
+    }
+  });
+
+  // ============= BROKER CONFIG ROUTES =============
+  app.get("/api/broker-config", async (req, res) => {
+    try {
+      const config = await storage.getBrokerConfig();
+      res.json(config || {});
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch broker config" });
+    }
+  });
+
+  app.patch("/api/broker-config", async (req, res) => {
+    try {
+      const token = req.headers.authorization?.split(" ")[1];
+      if (!token || !verifyToken(token)) {
+        return res.status(401).json({ error: "Unauthorized" });
+      }
+
+      const body = brokerConfigInsertSchema.parse(req.body);
+      const config = await storage.updateBrokerConfig(body);
+      res.json(config);
+    } catch (error) {
+      res.status(400).json({ error: "Invalid request" });
+    }
+  });
+
+  // ============= BANNER ROUTES =============
+  app.get("/api/banners", async (req, res) => {
+    try {
+      const bannersList = await storage.getBanners();
+      res.json(bannersList);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch banners" });
+    }
+  });
+
+  app.post("/api/banners", async (req, res) => {
+    try {
+      const token = req.headers.authorization?.split(" ")[1];
+      if (!token || !verifyToken(token)) {
+        return res.status(401).json({ error: "Unauthorized" });
+      }
+
+      const body = bannerInsertSchema.parse(req.body);
+      const banner = await storage.createBanner(body);
+      res.status(201).json(banner);
+    } catch (error) {
+      res.status(400).json({ error: "Invalid request" });
+    }
+  });
+
+  app.patch("/api/banners/:id", async (req, res) => {
+    try {
+      const token = req.headers.authorization?.split(" ")[1];
+      if (!token || !verifyToken(token)) {
+        return res.status(401).json({ error: "Unauthorized" });
+      }
+
+      const body = bannerInsertSchema.partial().parse(req.body);
+      const banner = await storage.updateBanner(req.params.id, body);
+      if (!banner) {
+        return res.status(404).json({ error: "Banner not found" });
+      }
+      res.json(banner);
+    } catch (error) {
+      res.status(400).json({ error: "Invalid request" });
+    }
+  });
+
+  app.delete("/api/banners/:id", async (req, res) => {
+    try {
+      const token = req.headers.authorization?.split(" ")[1];
+      if (!token || !verifyToken(token)) {
+        return res.status(401).json({ error: "Unauthorized" });
+      }
+
+      await storage.deleteBanner(req.params.id);
+      res.json({ success: true });
+    } catch (error) {
+      res.status(500).json({ error: "Failed to delete banner" });
     }
   });
 
