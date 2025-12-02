@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
-import { Upload } from "lucide-react";
+import { Edit2, Save, X } from "lucide-react";
 
 export default function AdminBrokerConfig({ token }: { token: string }) {
   const [brokerConfig, setBrokerConfig] = useState({ logoUrl: "", name: "", address: "", phone: "", email: "" });
   const [banners, setBanners] = useState<any[]>([]);
   const [saveResult, setSaveResult] = useState("");
   const [bannerForm, setBannerForm] = useState({ imageUrl: "", title: "", subtitle: "", buttonText: "", buttonUrl: "", transitionTime: 5000 });
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editingBanner, setEditingBanner] = useState<any>(null);
 
   useEffect(() => {
     loadData();
@@ -60,6 +62,29 @@ export default function AdminBrokerConfig({ token }: { token: string }) {
     }
   };
 
+  const startEditBanner = (banner: any) => {
+    setEditingId(banner.id);
+    setEditingBanner({ ...banner });
+  };
+
+  const saveBannerEdit = async (id: string) => {
+    try {
+      const res = await fetch(`/api/banners/${id}`, {
+        method: "PATCH",
+        headers: { "Authorization": `Bearer ${token}`, "Content-Type": "application/json" },
+        body: JSON.stringify(editingBanner)
+      });
+      if (res.ok) {
+        setSaveResult("✅ Banner atualizado!");
+        setEditingId(null);
+        setEditingBanner(null);
+        loadData();
+      }
+    } catch (e) {
+      setSaveResult("❌ Erro ao atualizar banner");
+    }
+  };
+
   const deleteBanner = async (id: string) => {
     try {
       const res = await fetch(`/api/banners/${id}`, {
@@ -75,13 +100,13 @@ export default function AdminBrokerConfig({ token }: { token: string }) {
     }
   };
 
-  const handleImageUpload = (e: any, setBannerForm: any, bannerForm: any) => {
+  const handleImageUpload = (e: any, setterFn: any, data: any) => {
     const file = e.target.files?.[0];
     if (file) {
       const reader = new FileReader();
       reader.onload = (event) => {
         const base64 = event.target?.result as string;
-        setBannerForm({...bannerForm, imageUrl: base64});
+        setterFn({...data, imageUrl: base64});
       };
       reader.readAsDataURL(file);
     }
@@ -115,8 +140,11 @@ export default function AdminBrokerConfig({ token }: { token: string }) {
       {/* Banners */}
       <div className="bg-white p-6 rounded-lg shadow">
         <h3 className="text-lg font-bold text-gray-800 mb-4">Banners (até 3)</h3>
+        
+        {/* Add New Banner (apenas se < 3) */}
         {banners.length < 3 && (
-          <div className="border-2 border-dashed border-gray-300 p-4 rounded-lg mb-4">
+          <div className="border-2 border-dashed border-gray-300 p-4 rounded-lg mb-6">
+            <h4 className="font-bold text-gray-700 mb-3">Adicionar Novo Banner</h4>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
               <div className="md:col-span-2">
                 <label className="block text-sm font-medium mb-2">Imagem do Banner (Upload)</label>
@@ -138,18 +166,69 @@ export default function AdminBrokerConfig({ token }: { token: string }) {
           </div>
         )}
 
-        {/* Banner List */}
-        <div className="space-y-3">
-          {banners.map((banner, idx) => (
-            <div key={banner.id} className="border border-gray-200 p-4 rounded-lg flex justify-between items-start">
-              <div className="flex-1">
-                <p className="font-bold text-gray-800">Banner {idx + 1}</p>
-                <p className="text-sm text-gray-600">{banner.title}</p>
-                <p className="text-xs text-gray-500">{banner.buttonText} → {banner.buttonUrl}</p>
+        {/* Banners List com Edição */}
+        <div className="space-y-4">
+          <h4 className="font-bold text-gray-700">Banners Cadastrados ({banners.length}/3)</h4>
+          {banners.length === 0 ? (
+            <p className="text-gray-500 text-sm">Nenhum banner cadastrado ainda.</p>
+          ) : (
+            banners.map((banner, idx) => (
+              <div key={banner.id} className="border border-gray-300 p-4 rounded-lg">
+                {editingId === banner.id ? (
+                  // Modo Edição
+                  <div className="space-y-3">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                      <div className="md:col-span-2">
+                        <label className="block text-xs font-medium mb-1">Imagem</label>
+                        <input 
+                          type="file" 
+                          accept="image/*"
+                          onChange={(e) => handleImageUpload(e, setEditingBanner, editingBanner)}
+                          className="px-2 py-1 border border-gray-300 rounded text-sm w-full"
+                        />
+                        {editingBanner?.imageUrl && <img src={editingBanner.imageUrl} alt="Preview" className="mt-2 h-16 object-contain" />}
+                      </div>
+                      <input type="text" placeholder="Título" value={editingBanner?.title} onChange={(e) => setEditingBanner({...editingBanner, title: e.target.value})} className="px-2 py-1 border border-gray-300 rounded text-sm" />
+                      <input type="text" placeholder="Subtítulo" value={editingBanner?.subtitle} onChange={(e) => setEditingBanner({...editingBanner, subtitle: e.target.value})} className="px-2 py-1 border border-gray-300 rounded text-sm" />
+                      <input type="text" placeholder="Texto Botão" value={editingBanner?.buttonText} onChange={(e) => setEditingBanner({...editingBanner, buttonText: e.target.value})} className="px-2 py-1 border border-gray-300 rounded text-sm" />
+                      <input type="text" placeholder="URL Botão" value={editingBanner?.buttonUrl} onChange={(e) => setEditingBanner({...editingBanner, buttonUrl: e.target.value})} className="px-2 py-1 border border-gray-300 rounded text-sm" />
+                      <input type="number" placeholder="Transição (ms)" value={editingBanner?.transitionTime} onChange={(e) => setEditingBanner({...editingBanner, transitionTime: parseInt(e.target.value)})} className="px-2 py-1 border border-gray-300 rounded text-sm" />
+                    </div>
+                    <div className="flex gap-2">
+                      <button onClick={() => saveBannerEdit(banner.id)} className="bg-green-600 text-white px-3 py-1 rounded text-sm hover:bg-green-700 flex items-center gap-1">
+                        <Save size={14} /> Salvar
+                      </button>
+                      <button onClick={() => {setEditingId(null); setEditingBanner(null);}} className="bg-gray-400 text-white px-3 py-1 rounded text-sm hover:bg-gray-500 flex items-center gap-1">
+                        <X size={14} /> Cancelar
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  // Modo Visualização
+                  <div className="flex items-start justify-between">
+                    <div className="flex-1">
+                      <div className="flex items-center gap-2 mb-2">
+                        <p className="font-bold text-gray-800">Banner {idx + 1}</p>
+                        <span className="text-xs bg-gray-200 px-2 py-1 rounded">{banner.transitionTime}ms</span>
+                      </div>
+                      {banner.imageUrl && <img src={banner.imageUrl} alt={banner.title} className="h-12 mb-2 object-contain rounded" />}
+                      <p className="text-sm text-gray-700"><strong>{banner.title}</strong></p>
+                      <p className="text-xs text-gray-600">{banner.subtitle}</p>
+                      <p className="text-xs text-gray-500 mt-1">Botão: <span className="font-medium">{banner.buttonText}</span> → {banner.buttonUrl}</p>
+                    </div>
+                    <div className="flex gap-2 ml-4">
+                      <button onClick={() => startEditBanner(banner)} className="bg-blue-600 text-white px-3 py-1 rounded text-sm hover:bg-blue-700 flex items-center gap-1">
+                        <Edit2 size={14} /> Editar
+                      </button>
+                      <button onClick={() => deleteBanner(banner.id)} className="bg-red-600 text-white px-3 py-1 rounded text-sm hover:bg-red-700 flex items-center gap-1">
+                        <X size={14} /> Remover
+                      </button>
+                    </div>
+                  </div>
+                )}
               </div>
-              <button onClick={() => deleteBanner(banner.id)} className="text-red-600 hover:text-red-700 text-sm font-bold">Remover</button>
-            </div>
-          ))}
+            ))
+          )}
         </div>
       </div>
     </div>
