@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useLocation } from "wouter";
 import { LogOut, Users, Eye, Settings, TrendingUp, BarChart3, Menu, X } from "lucide-react";
 import AdminAnalytics from "./AdminAnalytics";
+import AdminSettings from "./AdminSettings";
 
 interface Affiliate {
   id: string;
@@ -80,28 +81,18 @@ export default function AdminDashboard() {
 
   const loadData = async (adminToken: string) => {
     try {
-      const [affiliatesRes, visitsRes, smtpRes, whatsappRes] = await Promise.all([
+      const [affiliatesRes, visitsRes] = await Promise.all([
         fetch("/api/affiliates"),
         fetch("/api/visits", {
-          headers: { "Authorization": `Bearer ${adminToken}` }
-        }),
-        fetch("/api/smtp-config", {
-          headers: { "Authorization": `Bearer ${adminToken}` }
-        }),
-        fetch("/api/whatsapp-config", {
           headers: { "Authorization": `Bearer ${adminToken}` }
         })
       ]);
 
       const affiliatesData = await affiliatesRes.json();
       const visitsData = await visitsRes.json();
-      const smtpData = await smtpRes.json();
-      const whatsappData = await whatsappRes.json();
 
       setAffiliates(Array.isArray(affiliatesData) ? affiliatesData : []);
       setVisits(Array.isArray(visitsData) ? visitsData : []);
-      if (smtpData && smtpData.host) setSmtpConfig(smtpData);
-      if (whatsappData && whatsappData.apiUrl) setWhatsappConfig(whatsappData);
     } catch (error) {
       console.error("Failed to load data:", error);
     } finally {
@@ -431,151 +422,7 @@ export default function AdminDashboard() {
 
           {/* Settings Tab */}
           {activeTab === "settings" && (
-            <div className="space-y-6">
-              {/* SMTP Config */}
-              <div className="bg-white p-6 rounded-lg shadow">
-                <h3 className="text-lg font-bold text-gray-800 mb-4">Configuração SMTP</h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-                  <input
-                    type="text"
-                    placeholder="Host (ex: smtp.gmail.com)"
-                    value={smtpConfig.host}
-                    onChange={(e) => setSmtpConfig({...smtpConfig, host: e.target.value})}
-                    className="px-3 py-2 border border-gray-300 rounded-lg"
-                  />
-                  <input
-                    type="number"
-                    placeholder="Porta (ex: 587)"
-                    value={smtpConfig.port}
-                    onChange={(e) => setSmtpConfig({...smtpConfig, port: parseInt(e.target.value)})}
-                    className="px-3 py-2 border border-gray-300 rounded-lg"
-                  />
-                  <input
-                    type="email"
-                    placeholder="Usuário (email)"
-                    value={smtpConfig.user}
-                    onChange={(e) => setSmtpConfig({...smtpConfig, user: e.target.value})}
-                    className="px-3 py-2 border border-gray-300 rounded-lg"
-                  />
-                  <input
-                    type="password"
-                    placeholder="Senha"
-                    value={smtpConfig.password}
-                    onChange={(e) => setSmtpConfig({...smtpConfig, password: e.target.value})}
-                    className="px-3 py-2 border border-gray-300 rounded-lg"
-                  />
-                  <input
-                    type="email"
-                    placeholder="Email de Origem"
-                    value={smtpConfig.fromEmail}
-                    onChange={(e) => setSmtpConfig({...smtpConfig, fromEmail: e.target.value})}
-                    className="px-3 py-2 border border-gray-300 rounded-lg md:col-span-2"
-                  />
-                </div>
-                <div className="flex gap-2">
-                  <button
-                    onClick={async () => {
-                      try {
-                        const res = await fetch("/api/smtp-config", {
-                          method: "PATCH",
-                          headers: { "Authorization": `Bearer ${token}`, "Content-Type": "application/json" },
-                          body: JSON.stringify(smtpConfig)
-                        });
-                        if (res.ok) setSmtpTestResult("✅ Configuração salva!");
-                      } catch (e) {
-                        setSmtpTestResult("❌ Erro ao salvar");
-                      }
-                    }}
-                    className="bg-primary text-white px-4 py-2 rounded-lg hover:bg-primary/90"
-                  >
-                    Salvar
-                  </button>
-                  <button
-                    onClick={async () => {
-                      try {
-                        const res = await fetch("/api/test-smtp", {
-                          method: "POST",
-                          headers: { "Authorization": `Bearer ${token}` }
-                        });
-                        const data = await res.json();
-                        setSmtpTestResult(data.message || data.error);
-                      } catch (e) {
-                        setSmtpTestResult("❌ Erro ao testar");
-                      }
-                    }}
-                    className="bg-accent text-gray-900 px-4 py-2 rounded-lg hover:bg-accent/90"
-                  >
-                    Testar Email
-                  </button>
-                </div>
-                {smtpTestResult && <p className="mt-3 text-sm text-gray-700">{smtpTestResult}</p>}
-              </div>
-
-              {/* WhatsApp Evolution Config */}
-              <div className="bg-white p-6 rounded-lg shadow">
-                <h3 className="text-lg font-bold text-gray-800 mb-4">WhatsApp Evolution API</h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-                  <input
-                    type="text"
-                    placeholder="API URL (ex: https://api.evolution.com)"
-                    value={whatsappConfig.apiUrl}
-                    onChange={(e) => setWhatsappConfig({...whatsappConfig, apiUrl: e.target.value})}
-                    className="px-3 py-2 border border-gray-300 rounded-lg md:col-span-2"
-                  />
-                  <input
-                    type="password"
-                    placeholder="API Key"
-                    value={whatsappConfig.apiKey}
-                    onChange={(e) => setWhatsappConfig({...whatsappConfig, apiKey: e.target.value})}
-                    className="px-3 py-2 border border-gray-300 rounded-lg md:col-span-2"
-                  />
-                  <input
-                    type="text"
-                    placeholder="Nome da Instância"
-                    value={whatsappConfig.instanceName}
-                    onChange={(e) => setWhatsappConfig({...whatsappConfig, instanceName: e.target.value})}
-                    className="px-3 py-2 border border-gray-300 rounded-lg md:col-span-2"
-                  />
-                </div>
-                <div className="flex gap-2">
-                  <button
-                    onClick={async () => {
-                      try {
-                        const res = await fetch("/api/whatsapp-config", {
-                          method: "PATCH",
-                          headers: { "Authorization": `Bearer ${token}`, "Content-Type": "application/json" },
-                          body: JSON.stringify(whatsappConfig)
-                        });
-                        if (res.ok) setWhatsappTestResult("✅ Configuração salva!");
-                      } catch (e) {
-                        setWhatsappTestResult("❌ Erro ao salvar");
-                      }
-                    }}
-                    className="bg-primary text-white px-4 py-2 rounded-lg hover:bg-primary/90"
-                  >
-                    Salvar
-                  </button>
-                  <button
-                    onClick={async () => {
-                      try {
-                        const res = await fetch("/api/test-whatsapp", {
-                          method: "POST",
-                          headers: { "Authorization": `Bearer ${token}` }
-                        });
-                        const data = await res.json();
-                        setWhatsappTestResult(data.message || data.error);
-                      } catch (e) {
-                        setWhatsappTestResult("❌ Erro ao testar");
-                      }
-                    }}
-                    className="bg-accent text-gray-900 px-4 py-2 rounded-lg hover:bg-accent/90"
-                  >
-                    Testar Conexão
-                  </button>
-                </div>
-                {whatsappTestResult && <p className="mt-3 text-sm text-gray-700">{whatsappTestResult}</p>}
-              </div>
-            </div>
+            <AdminSettings token={token} />
           )}
         </div>
       </div>

@@ -1,7 +1,7 @@
 import { db } from "./db";
-import { admins, affiliates, affiliateConfigs, visits, smtpConfigs, whatsappConfigs } from "@shared/schema";
+import { admins, affiliates, affiliateConfigs, visits, smtpConfigs, whatsappConfigs, iaConfigs } from "@shared/schema";
 import { eq, desc } from "drizzle-orm";
-import type { Admin, AdminInsert, Affiliate, AffiliateInsert, AffiliateConfig, AffiliateConfigInsert, Visit, VisitInsert, SmtpConfig, SmtpConfigInsert, WhatsappConfig, WhatsappConfigInsert } from "@shared/schema";
+import type { Admin, AdminInsert, Affiliate, AffiliateInsert, AffiliateConfig, AffiliateConfigInsert, Visit, VisitInsert, SmtpConfig, SmtpConfigInsert, WhatsappConfig, WhatsappConfigInsert, IaConfig, IaConfigInsert } from "@shared/schema";
 
 export interface IStorage {
   // Admin operations
@@ -33,6 +33,10 @@ export interface IStorage {
   // WhatsApp Config
   getWhatsappConfig(): Promise<WhatsappConfig | undefined>;
   updateWhatsappConfig(config: WhatsappConfigInsert): Promise<WhatsappConfig>;
+  
+  // IA Config
+  getIaConfig(): Promise<IaConfig | undefined>;
+  updateIaConfig(config: IaConfigInsert): Promise<IaConfig>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -138,6 +142,23 @@ export class DatabaseStorage implements IStorage {
       return result[0];
     } else {
       const result = await db.insert(whatsappConfigs).values(config).returning();
+      return result[0];
+    }
+  }
+
+  // IA Config
+  async getIaConfig(): Promise<IaConfig | undefined> {
+    const result = await db.select().from(iaConfigs).limit(1);
+    return result[0];
+  }
+
+  async updateIaConfig(config: IaConfigInsert): Promise<IaConfig> {
+    const existing = await this.getIaConfig();
+    if (existing) {
+      const result = await db.update(iaConfigs).set(config).where(eq(iaConfigs.id, existing.id)).returning();
+      return result[0];
+    } else {
+      const result = await db.insert(iaConfigs).values(config).returning();
       return result[0];
     }
   }

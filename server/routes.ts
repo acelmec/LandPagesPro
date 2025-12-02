@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { loginSchema, affiliateInsertSchema, affiliateConfigInsertSchema, visitInsertSchema, smtpConfigInsertSchema, whatsappConfigInsertSchema } from "@shared/schema";
+import { loginSchema, affiliateInsertSchema, affiliateConfigInsertSchema, visitInsertSchema, smtpConfigInsertSchema, whatsappConfigInsertSchema, iaConfigInsertSchema } from "@shared/schema";
 import { generateToken, verifyToken } from "./auth";
 import bcrypt from "bcryptjs";
 import nodemailer from "nodemailer";
@@ -389,6 +389,76 @@ export async function registerRoutes(
       res.json({ success: true, message: "WhatsApp Evolution API conectada com sucesso!" });
     } catch (error: any) {
       res.status(400).json({ error: error.message || "Erro ao conectar com WhatsApp" });
+    }
+  });
+
+  // ============= IA CONFIG ROUTES =============
+  app.get("/api/ia-config", async (req, res) => {
+    try {
+      const token = req.headers.authorization?.split(" ")[1];
+      if (!token || !verifyToken(token)) {
+        return res.status(401).json({ error: "Unauthorized" });
+      }
+
+      const config = await storage.getIaConfig();
+      res.json(config || {});
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch IA config" });
+    }
+  });
+
+  app.patch("/api/ia-config", async (req, res) => {
+    try {
+      const token = req.headers.authorization?.split(" ")[1];
+      if (!token || !verifyToken(token)) {
+        return res.status(401).json({ error: "Unauthorized" });
+      }
+
+      const body = iaConfigInsertSchema.parse(req.body);
+      const config = await storage.updateIaConfig(body);
+      res.json(config);
+    } catch (error) {
+      res.status(400).json({ error: "Invalid request" });
+    }
+  });
+
+  app.post("/api/test-ia", async (req, res) => {
+    try {
+      const token = req.headers.authorization?.split(" ")[1];
+      if (!token || !verifyToken(token)) {
+        return res.status(401).json({ error: "Unauthorized" });
+      }
+
+      const config = await storage.getIaConfig();
+      if (!config) {
+        return res.status(404).json({ error: "IA não configurada" });
+      }
+
+      let testUrl = "";
+      let headers: any = { "Content-Type": "application/json" };
+
+      if (config.provider === "openai") {
+        testUrl = "https://api.openai.com/v1/models";
+        headers["Authorization"] = `Bearer ${config.apiKey}`;
+      } else if (config.provider === "gemini") {
+        testUrl = `https://generativelanguage.googleapis.com/v1/models?key=${config.apiKey}`;
+      } else if (config.provider === "openrouter") {
+        testUrl = "https://openrouter.ai/api/v1/models";
+        headers["Authorization"] = `Bearer ${config.apiKey}`;
+      } else if (config.provider === "grok") {
+        testUrl = "https://api.x.ai/v1/models";
+        headers["Authorization"] = `Bearer ${config.apiKey}`;
+      }
+
+      const response = await fetch(testUrl, { method: "GET", headers });
+
+      if (!response.ok) {
+        throw new Error(`Falha ao conectar com ${config.provider}`);
+      }
+
+      res.json({ success: true, message: `${config.provider.toUpperCase()} conectada com sucesso!` });
+    } catch (error: any) {
+      res.status(400).json({ error: error.message || "Erro ao conectar com IA" });
     }
   });
 
