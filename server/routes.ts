@@ -160,8 +160,9 @@ export async function registerRoutes(
 
       const visits = await storage.getAllVisits();
       res.json(visits);
-    } catch (error) {
-      res.status(500).json({ error: "Failed to fetch visits" });
+    } catch (error: any) {
+      console.error("Visits error:", error);
+      res.status(500).json({ error: "Failed to fetch visits", details: error.message });
     }
   });
 
@@ -207,7 +208,7 @@ export async function registerRoutes(
       const affiliateStats: Record<string, number> = {};
       const stateStats: Record<string, number> = {};
 
-      filteredVisits.forEach(visit => {
+      filteredVisits.forEach((visit: any) => {
         pageStats[visit.page] = (pageStats[visit.page] || 0) + 1;
         affiliateStats[visit.affiliateLink] = (affiliateStats[visit.affiliateLink] || 0) + 1;
         stateStats[visit.state || "BR"] = (stateStats[visit.state || "BR"] || 0) + 1;
@@ -258,7 +259,7 @@ export async function registerRoutes(
         topAffiliates: Object.entries(affiliateStats)
           .map(([link, count]) => ({
             link,
-            name: affiliates.find(a => a.link === link)?.name || link,
+            name: affiliates.find((a: any) => a.link === link)?.name || link,
             visits: count
           }))
           .sort((a, b) => b.visits - a.visits)
@@ -266,8 +267,9 @@ export async function registerRoutes(
         topStates: topStates,
         deviceBreakdown: deviceStats
       });
-    } catch (error) {
-      res.status(500).json({ error: "Failed to fetch analytics" });
+    } catch (error: any) {
+      console.error("Analytics error:", error);
+      res.status(500).json({ error: "Failed to fetch analytics", details: error.message });
     }
   });
 
