@@ -16,6 +16,8 @@ import Vida from "@/pages/Vida";
 import Imobiliario from "@/pages/Imobiliario";
 import RCProfissional from "@/pages/RCProfissional";
 import Consorcio from "@/pages/Consorcio";
+import MotosEletricas from "@/pages/MotosEletricas";
+import Viagem from "@/pages/Viagem";
 import Privacidade from "@/pages/Privacidade";
 import LGPD from "@/pages/LGPD";
 import AdminLogin from "@/pages/AdminLogin";
@@ -24,16 +26,19 @@ import AffiliateProfile from "@/pages/AffiliateProfile";
 import AffiliateProfilePage from "@/pages/AffiliateProfilePage";
 import AdminAffiliateManager from "@/pages/AdminAffiliateManager";
 import AdminProducerDashboard from "@/pages/AdminProducerDashboard";
+import HomeCarousel from "@/pages/HomeCarousel";
 
 function Router() {
   return (
     <Switch>
-      <Route path="/" component={HomePage} />
+      <Route path="/" component={HomeCarousel} />
       <Route path="/sobre" component={Sobre} />
       <Route path="/produtos" component={Produtos} />
       <Route path="/produtos/automovel" component={Automovel} />
       <Route path="/produtos/residencial" component={Residencial} />
       <Route path="/produtos/vida" component={Vida} />
+      <Route path="/produtos/motos_eletricas" component={MotosEletricas} />
+      <Route path="/produtos/viagem" component={Viagem} />
       <Route path="/produtos/imobiliario" component={Imobiliario} />
       <Route path="/produtos/rc-profissional" component={RCProfissional} />
       <Route path="/produtos/consorcio" component={Consorcio} />
@@ -49,6 +54,8 @@ function Router() {
       <Route path="/:produtor/produtos/automovel" component={Automovel} />
       <Route path="/:produtor/produtos/residencial" component={Residencial} />
       <Route path="/:produtor/produtos/vida" component={Vida} />
+      <Route path="/:produtor/produtos/motos_eletricas" component={MotosEletricas} />
+      <Route path="/:produtor/produtos/viagem" component={Viagem} />
       <Route path="/:produtor/produtos/imobiliario" component={Imobiliario} />
       <Route path="/:produtor/produtos/rc-profissional" component={RCProfissional} />
       <Route path="/:produtor/produtos/consorcio" component={Consorcio} />

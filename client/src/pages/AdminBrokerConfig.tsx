@@ -75,13 +75,34 @@ export default function AdminBrokerConfig({ token }: { token: string }) {
     }
   };
 
+  const handleImageUpload = (e: any, setBannerForm: any, bannerForm: any) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        const base64 = event.target?.result as string;
+        setBannerForm({...bannerForm, imageUrl: base64});
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
   return (
     <div className="space-y-6">
       {/* Broker Config */}
       <div className="bg-white p-6 rounded-lg shadow">
         <h3 className="text-lg font-bold text-gray-800 mb-4">Dados da Corretora</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-          <input type="text" placeholder="Logo URL" value={brokerConfig.logoUrl} onChange={(e) => setBrokerConfig({...brokerConfig, logoUrl: e.target.value})} className="px-3 py-2 border border-gray-300 rounded-lg md:col-span-2" />
+          <div className="md:col-span-2">
+            <label className="block text-sm font-medium mb-2">Logo (Upload)</label>
+            <input 
+              type="file" 
+              accept="image/*"
+              onChange={(e) => handleImageUpload(e, setBrokerConfig, brokerConfig)}
+              className="px-3 py-2 border border-gray-300 rounded-lg w-full"
+            />
+            {brokerConfig.logoUrl && <img src={brokerConfig.logoUrl} alt="Logo" className="mt-2 h-16 object-contain" />}
+          </div>
           <input type="text" placeholder="Nome da Corretora" value={brokerConfig.name} onChange={(e) => setBrokerConfig({...brokerConfig, name: e.target.value})} className="px-3 py-2 border border-gray-300 rounded-lg" />
           <input type="email" placeholder="Email" value={brokerConfig.email} onChange={(e) => setBrokerConfig({...brokerConfig, email: e.target.value})} className="px-3 py-2 border border-gray-300 rounded-lg" />
           <input type="tel" placeholder="Telefone" value={brokerConfig.phone} onChange={(e) => setBrokerConfig({...brokerConfig, phone: e.target.value})} className="px-3 py-2 border border-gray-300 rounded-lg" />
@@ -97,7 +118,16 @@ export default function AdminBrokerConfig({ token }: { token: string }) {
         {banners.length < 3 && (
           <div className="border-2 border-dashed border-gray-300 p-4 rounded-lg mb-4">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-              <input type="text" placeholder="URL da Imagem" value={bannerForm.imageUrl} onChange={(e) => setBannerForm({...bannerForm, imageUrl: e.target.value})} className="px-3 py-2 border border-gray-300 rounded-lg md:col-span-2" />
+              <div className="md:col-span-2">
+                <label className="block text-sm font-medium mb-2">Imagem do Banner (Upload)</label>
+                <input 
+                  type="file" 
+                  accept="image/*"
+                  onChange={(e) => handleImageUpload(e, setBannerForm, bannerForm)}
+                  className="px-3 py-2 border border-gray-300 rounded-lg w-full"
+                />
+                {bannerForm.imageUrl && <img src={bannerForm.imageUrl} alt="Preview" className="mt-2 h-24 object-contain" />}
+              </div>
               <input type="text" placeholder="Título" value={bannerForm.title} onChange={(e) => setBannerForm({...bannerForm, title: e.target.value})} className="px-3 py-2 border border-gray-300 rounded-lg" />
               <input type="text" placeholder="Subtítulo" value={bannerForm.subtitle} onChange={(e) => setBannerForm({...bannerForm, subtitle: e.target.value})} className="px-3 py-2 border border-gray-300 rounded-lg" />
               <input type="text" placeholder="Texto do Botão" value={bannerForm.buttonText} onChange={(e) => setBannerForm({...bannerForm, buttonText: e.target.value})} className="px-3 py-2 border border-gray-300 rounded-lg" />
