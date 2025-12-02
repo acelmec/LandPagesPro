@@ -57,7 +57,8 @@ export default function AdminDashboard() {
     accentColor: "#ffd700",
     title: "Produtor de Seguros",
     description: "",
-    enabledPages: ["automovel", "residencial", "vida"]
+    enabledPages: ["automovel", "residencial", "vida"],
+    homeTemplate: "default"
   });
 
   // Edit partner modal
@@ -141,7 +142,30 @@ export default function AdminDashboard() {
         })
       });
 
-      if (res.ok) {
+      if (!res.ok) {
+        throw new Error("Erro ao criar parceiro");
+      }
+
+      const affiliate = await res.json();
+
+      // Atualizar config do parceiro com enabledPages e homeTemplate
+      const configRes = await fetch(`/api/affiliate-config/${affiliate.id}`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${token}`
+        },
+        body: JSON.stringify({
+          primaryColor: newPartner.primaryColor,
+          accentColor: newPartner.accentColor,
+          title: newPartner.title,
+          description: newPartner.description,
+          enabledPages: newPartner.enabledPages,
+          homeTemplate: newPartner.homeTemplate
+        })
+      });
+
+      if (configRes.ok) {
         alert("Parceiro criado com sucesso!");
         setNewPartner({
           name: "",
@@ -151,12 +175,14 @@ export default function AdminDashboard() {
           accentColor: "#ffd700",
           title: "Produtor de Seguros",
           description: "",
-          enabledPages: ["automovel", "residencial", "vida"]
+          enabledPages: ["automovel", "residencial", "vida"],
+          homeTemplate: "default"
         });
         loadData(token);
       }
     } catch (error) {
       console.error("Erro ao criar parceiro:", error);
+      alert("Erro ao salvar parceiro");
     }
   };
 
@@ -170,7 +196,8 @@ export default function AdminDashboard() {
       accentColor: "#ffd700",
       title: "Produtor de Seguros",
       description: "",
-      enabledPages: ["automovel", "residencial", "vida"]
+      enabledPages: ["automovel", "residencial", "vida"],
+      homeTemplate: "default"
     });
   };
 
