@@ -60,18 +60,24 @@ export async function registerRoutes(
       const affiliate = await storage.createAffiliate(body);
       
       // Create default config
-      await storage.createAffiliateConfig({
-        affiliateId: affiliate.id,
-        primaryColor: "#001f3f",
-        accentColor: "#ffd700",
-        title: "Produtor de Seguros",
-        description: "Especialista em soluções de proteção",
-        enabledPages: ["automovel", "residencial", "vida"]
-      });
+      try {
+        await storage.createAffiliateConfig({
+          affiliateId: affiliate.id,
+          primaryColor: "#001f3f",
+          accentColor: "#ffd700",
+          title: "Produtor de Seguros",
+          description: "Especialista em soluções de proteção",
+          enabledPages: ["automovel", "residencial", "vida"],
+          homeTemplate: "default"
+        });
+      } catch (configError) {
+        console.error("Config creation error:", configError);
+      }
 
       res.status(201).json(affiliate);
-    } catch (error) {
-      res.status(400).json({ error: "Invalid request" });
+    } catch (error: any) {
+      console.error("Affiliate creation error:", error);
+      res.status(400).json({ error: "Invalid request", details: error.message });
     }
   });
 

@@ -67,7 +67,10 @@ export const visits = pgTable("visits", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
-export const visitInsertSchema = createInsertSchema(visits).omit({ id: true, createdAt: true });
+export const visitInsertSchema = createInsertSchema(visits).omit({ id: true, createdAt: true }).extend({ 
+  state: z.string().optional(),
+  city: z.string().optional()
+});
 export type VisitInsert = z.infer<typeof visitInsertSchema>;
 export type Visit = typeof visits.$inferSelect;
 
