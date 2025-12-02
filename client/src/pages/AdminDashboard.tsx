@@ -137,13 +137,13 @@ export default function AdminDashboard() {
         body: JSON.stringify({
           name: newPartner.name,
           email: newPartner.email,
-          link: newPartner.link,
-          status: "active"
+          link: newPartner.link
         })
       });
 
       if (!res.ok) {
-        throw new Error("Erro ao criar parceiro");
+        const errData = await res.json();
+        throw new Error(errData.error || "Erro ao criar parceiro");
       }
 
       const affiliate = await res.json();
@@ -179,10 +179,13 @@ export default function AdminDashboard() {
           homeTemplate: "default"
         });
         loadData(token);
+      } else {
+        const errData = await configRes.json();
+        throw new Error(errData.error || "Erro ao salvar configuração");
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error("Erro ao criar parceiro:", error);
-      alert("Erro ao salvar parceiro");
+      alert(error.message || "Erro ao salvar parceiro");
     }
   };
 

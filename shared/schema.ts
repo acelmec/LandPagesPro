@@ -26,7 +26,7 @@ export const affiliates = pgTable("affiliates", {
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
-export const affiliateInsertSchema = createInsertSchema(affiliates).omit({ id: true, createdAt: true, updatedAt: true });
+export const affiliateInsertSchema = createInsertSchema(affiliates).omit({ id: true, createdAt: true, updatedAt: true }).extend({ status: z.string().optional() });
 export type AffiliateInsert = z.infer<typeof affiliateInsertSchema>;
 export type Affiliate = typeof affiliates.$inferSelect;
 
@@ -44,7 +44,14 @@ export const affiliateConfigs = pgTable("affiliate_configs", {
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
-export const affiliateConfigInsertSchema = createInsertSchema(affiliateConfigs).omit({ id: true, createdAt: true, updatedAt: true });
+export const affiliateConfigInsertSchema = createInsertSchema(affiliateConfigs).omit({ id: true, createdAt: true, updatedAt: true }).extend({ 
+  primaryColor: z.string().optional(), 
+  accentColor: z.string().optional(), 
+  title: z.string().optional(), 
+  description: z.string().optional(), 
+  enabledPages: z.array(z.string()).optional(),
+  homeTemplate: z.string().optional()
+});
 export type AffiliateConfigInsert = z.infer<typeof affiliateConfigInsertSchema>;
 export type AffiliateConfig = typeof affiliateConfigs.$inferSelect;
 
