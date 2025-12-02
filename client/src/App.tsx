@@ -28,6 +28,18 @@ import AffiliateProfile from "@/pages/AffiliateProfile";
 import AffiliateProfilePage from "@/pages/AffiliateProfilePage";
 import AdminAffiliateManager from "@/pages/AdminAffiliateManager";
 import AdminProducerDashboard from "@/pages/AdminProducerDashboard";
+import HomeProdurorRural from "@/pages/HomeProdurorRural";
+import HomeTransportes from "@/pages/HomeTransportes";
+import HomeImobiliario from "@/pages/HomeImobiliario";
+import HomeAutomoção from "@/pages/HomeAutomoção";
+import Lavoura from "@/pages/Lavoura";
+import RCTR_C from "@/pages/RCTR_C";
+import RCV from "@/pages/RCV";
+import RC_DM from "@/pages/RC_DM";
+import Frota from "@/pages/Frota";
+import Aluguel from "@/pages/Aluguel";
+import Caminhao from "@/pages/Caminhao";
+import Moto from "@/pages/Moto";
 
 function Router() {
   return (
@@ -45,6 +57,14 @@ function Router() {
       <Route path="/produtos/imobiliario" component={Imobiliario} />
       <Route path="/produtos/rc-profissional" component={RCProfissional} />
       <Route path="/produtos/consorcio" component={Consorcio} />
+      <Route path="/produtos/lavoura" component={Lavoura} />
+      <Route path="/produtos/rctr_c" component={RCTR_C} />
+      <Route path="/produtos/rcv" component={RCV} />
+      <Route path="/produtos/rc_dm" component={RC_DM} />
+      <Route path="/produtos/frota" component={Frota} />
+      <Route path="/produtos/aluguel" component={Aluguel} />
+      <Route path="/produtos/caminhao" component={Caminhao} />
+      <Route path="/produtos/moto" component={Moto} />
       <Route path="/contato" component={Contato} />
       <Route path="/privacidade" component={Privacidade} />
       <Route path="/lgpd" component={LGPD} />
@@ -64,6 +84,20 @@ function Router() {
       <Route path="/:produtor/produtos/imobiliario" component={Imobiliario} />
       <Route path="/:produtor/produtos/rc-profissional" component={RCProfissional} />
       <Route path="/:produtor/produtos/consorcio" component={Consorcio} />
+      <Route path="/:produtor/produtos/lavoura" component={Lavoura} />
+      <Route path="/:produtor/produtos/rctr_c" component={RCTR_C} />
+      <Route path="/:produtor/produtos/rcv" component={RCV} />
+      <Route path="/:produtor/produtos/rc_dm" component={RC_DM} />
+      <Route path="/:produtor/produtos/frota" component={Frota} />
+      <Route path="/:produtor/produtos/aluguel" component={Aluguel} />
+      <Route path="/:produtor/produtos/caminhao" component={Caminhao} />
+      <Route path="/:produtor/produtos/moto" component={Moto} />
+      {/* Affiliate template home pages */}
+      <Route path="/:produtor/home" component={AffiliateProfilePage} />
+      <Route path="/:produtor/home/rural" component={HomeProdurorRural} />
+      <Route path="/:produtor/home/transportes" component={HomeTransportes} />
+      <Route path="/:produtor/home/imobiliario" component={HomeImobiliario} />
+      <Route path="/:produtor/home/automocel" component={HomeAutomoção} />
       {/* Affiliate pages */}
       <Route path="/:produtor" component={AffiliateProfilePage} />
       {/* Fallback to 404 */}

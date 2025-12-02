@@ -39,6 +39,7 @@ export const affiliateConfigs = pgTable("affiliate_configs", {
   title: varchar("title", { length: 255 }).default("Produtor de Seguros").notNull(),
   description: text("description").default("Especialista em soluções de proteção").notNull(),
   enabledPages: jsonb("enabled_pages").default(["automovel", "residencial", "vida"]).notNull(),
+  homeTemplate: varchar("home_template", { length: 50 }).default("default").notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });

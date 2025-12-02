@@ -452,8 +452,23 @@ export default function AdminDashboard() {
                     onChange={(e) => setNewPartner({...newPartner, description: e.target.value})}
                     className="md:col-span-2 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
                   />
+                  <div className="md:col-span-2">
+                    <label className="block text-sm font-medium mb-2">Template de Home Page</label>
+                    <select
+                      value={newPartner.homeTemplate || "default"}
+                      onChange={(e) => setNewPartner({...newPartner, homeTemplate: e.target.value as any})}
+                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary mb-4"
+                    >
+                      <option value="default">Padrão - Todos os Produtos</option>
+                      <option value="rural">Produtor Rural</option>
+                      <option value="transportes">Transportes</option>
+                      <option value="imobiliario">Imobiliário & Condomínios</option>
+                      <option value="automocel">Automoção</option>
+                    </select>
+                  </div>
+
                   <div className="md:col-span-2 flex flex-wrap gap-3">
-                    {["automovel", "residencial", "vida", "imobiliario", "rc-profissional", "consorcio", "motos_eletricas", "viagem", "condominio", "maquinas_equipamentos"].map(page => {
+                    {["automovel", "residencial", "vida", "imobiliario", "rc-profissional", "consorcio", "motos_eletricas", "viagem", "condominio", "maquinas_equipamentos", "lavoura", "rctr_c", "rcv", "rc_dm", "frota", "aluguel", "caminhao", "moto"].map(page => {
                       const labels: Record<string, string> = {
                         automovel: "Automóvel",
                         residencial: "Residencial",
@@ -464,7 +479,15 @@ export default function AdminDashboard() {
                         motos_eletricas: "Motos Elétricas",
                         viagem: "Viagem",
                         condominio: "Condomínio",
-                        maquinas_equipamentos: "Máquinas e Equipamentos"
+                        maquinas_equipamentos: "Máquinas e Equipamentos",
+                        lavoura: "Lavoura",
+                        rctr_c: "RCTR-C",
+                        rcv: "RCV",
+                        rc_dm: "RC-DM",
+                        frota: "Frota",
+                        aluguel: "Aluguel",
+                        caminhao: "Caminhão",
+                        moto: "Moto"
                       };
                       return (
                         <label key={page} className="flex items-center gap-2">
