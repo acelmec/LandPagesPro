@@ -54,6 +54,7 @@ export const visits = pgTable("visits", {
   page: varchar("page", { length: 255 }).notNull(),
   userAgent: text("user_agent"),
   ipAddress: varchar("ip_address", { length: 45 }),
+  location: varchar("location", { length: 255 }).default("Brasil").notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 

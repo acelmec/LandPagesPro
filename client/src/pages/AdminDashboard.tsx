@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useLocation } from "wouter";
 import { LogOut, Users, Eye, Settings, TrendingUp, BarChart3, Menu, X } from "lucide-react";
+import AdminAnalytics from "./AdminAnalytics";
 
 interface Affiliate {
   id: string;
@@ -413,87 +414,9 @@ export default function AdminDashboard() {
             </div>
           )}
 
-          {/* Analytics Tab */}
+          {/* Analytics Tab - Novo painel gráfico */}
           {activeTab === "analytics" && (
-            <div className="space-y-6">
-              {/* Filters */}
-              <div className="bg-white p-6 rounded-lg shadow">
-                <h2 className="text-xl font-bold text-gray-800 mb-4">Filtros de Análise</h2>
-                <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Data Inicial</label>
-                    <input
-                      type="date"
-                      value={filters.startDate}
-                      onChange={(e) => setFilters({...filters, startDate: e.target.value})}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Data Final</label>
-                    <input
-                      type="date"
-                      value={filters.endDate}
-                      onChange={(e) => setFilters({...filters, endDate: e.target.value})}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Parceiro</label>
-                    <select
-                      value={filters.selectedAffiliate}
-                      onChange={(e) => setFilters({...filters, selectedAffiliate: e.target.value})}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg"
-                    >
-                      <option value="">Todos</option>
-                      {affiliates.map(aff => (
-                        <option key={aff.id} value={aff.link}>{aff.name}</option>
-                      ))}
-                    </select>
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Página</label>
-                    <select
-                      value={filters.selectedPage}
-                      onChange={(e) => setFilters({...filters, selectedPage: e.target.value})}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg"
-                    >
-                      <option value="">Todas</option>
-                      {[...new Set(visits.map(v => v.page))].map(page => (
-                        <option key={page} value={page}>{page}</option>
-                      ))}
-                    </select>
-                  </div>
-                </div>
-              </div>
-
-              {/* Visits Table */}
-              <div className="bg-white p-6 rounded-lg shadow overflow-x-auto">
-                <h2 className="text-xl font-bold text-gray-800 mb-4">Visitantes ({filteredVisits.length})</h2>
-                <table className="w-full">
-                  <thead className="border-b border-gray-200">
-                    <tr>
-                      <th className="text-left p-3 text-gray-700">Parceiro</th>
-                      <th className="text-left p-3 text-gray-700">Página</th>
-                      <th className="text-left p-3 text-gray-700">Data/Hora</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {filteredVisits.length > 0 ? (
-                      filteredVisits.map(visit => (
-                        <tr key={visit.id} className="border-b border-gray-100 hover:bg-gray-50">
-                          <td className="p-3"><code className="bg-blue-50 px-2 py-1 rounded">/{visit.affiliateLink}</code></td>
-                          <td className="p-3">{visit.page}</td>
-                          <td className="p-3 text-gray-600">{new Date(visit.createdAt).toLocaleString("pt-BR")}</td>
-                        </tr>
-                      ))
-                    ) : (
-                      <tr><td colSpan={3} className="p-3 text-center text-gray-500">Nenhuma visita com esses filtros</td></tr>
-                    )}
-                  </tbody>
-                </table>
-              </div>
-            </div>
+            <AdminAnalytics token={token} visits={visits} />
           )}
 
           {/* Settings Tab */}

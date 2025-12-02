@@ -188,30 +188,54 @@ export async function registerRoutes(
 
       const visits = await storage.getAllVisits();
       const affiliates = await storage.listAffiliates();
+      const now = new Date();
+      const thisMonthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+      const threeMonthsAgo = new Date(now.getFullYear(), now.getMonth() - 3, 1);
+
+      // Filtrar visitas do mês e últimos 3 meses
+      const thisMonthVisits = visits.filter(v => new Date(v.createdAt) >= thisMonthStart);
+      const threeMonthVisits = visits.filter(v => new Date(v.createdAt) >= threeMonthsAgo);
 
       // Agregar dados
       const pageStats: Record<string, number> = {};
       const deviceStats: Record<string, number> = { mobile: 0, desktop: 0, tablet: 0 };
       const affiliateStats: Record<string, number> = {};
+      const locationStats: Record<string, number> = {};
 
       visits.forEach(visit => {
         pageStats[visit.page] = (pageStats[visit.page] || 0) + 1;
         affiliateStats[visit.affiliateLink] = (affiliateStats[visit.affiliateLink] || 0) + 1;
+        locationStats[visit.location || "Brasil"] = (locationStats[visit.location || "Brasil"] || 0) + 1;
         
         const device = visit.userAgent?.includes("mobile") ? "mobile" : 
                       visit.userAgent?.includes("tablet") ? "tablet" : "desktop";
         deviceStats[device]++;
       });
 
+      // Extrair produto da página (ex: "/produtor/produtos/automovel" → "automovel")
+      const productStats: Record<string, number> = {};
+      Object.entries(pageStats).forEach(([page, count]) => {
+        const match = page.match(/produtos\/(\w+)/);
+        const product = match ? match[1] : page;
+        productStats[product] = (productStats[product] || 0) + count;
+      });
+
       res.json({
         totalVisits: visits.length,
+        monthlyVisits: thisMonthVisits.length,
+        averageMonthlyVisits: Math.round(threeMonthVisits.length / 3),
+        topProducts: Object.entries(productStats).sort(([, a], [, b]) => b - a).slice(0, 6),
         topPages: Object.entries(pageStats).sort(([, a], [, b]) => b - a).slice(0, 10),
-        deviceBreakdown: deviceStats,
-        affiliatePerformance: Object.entries(affiliateStats).map(([link, count]) => ({
-          link,
-          name: affiliates.find(a => a.link === link)?.name || link,
-          visits: count
-        }))
+        topAffiliates: Object.entries(affiliateStats)
+          .map(([link, count]) => ({
+            link,
+            name: affiliates.find(a => a.link === link)?.name || link,
+            visits: count
+          }))
+          .sort((a, b) => b.visits - a.visits)
+          .slice(0, 10),
+        topRegions: Object.entries(locationStats).sort(([, a], [, b]) => b - a).slice(0, 5),
+        deviceBreakdown: deviceStats
       });
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch analytics" });
