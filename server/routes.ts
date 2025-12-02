@@ -74,6 +74,24 @@ export async function registerRoutes(
     }
   });
 
+  app.put("/api/affiliates/:id", async (req, res) => {
+    try {
+      const token = req.headers.authorization?.split(" ")[1];
+      if (!token || !verifyToken(token)) {
+        return res.status(401).json({ error: "Unauthorized" });
+      }
+
+      const body = affiliateInsertSchema.partial().parse(req.body);
+      const affiliate = await storage.updateAffiliate(req.params.id, body);
+      if (!affiliate) {
+        return res.status(404).json({ error: "Affiliate not found" });
+      }
+      res.json(affiliate);
+    } catch (error) {
+      res.status(400).json({ error: "Invalid request" });
+    }
+  });
+
   app.delete("/api/affiliates/:id", async (req, res) => {
     try {
       const token = req.headers.authorization?.split(" ")[1];

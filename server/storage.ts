@@ -64,6 +64,7 @@ export class DatabaseStorage implements IStorage {
   }
 
   async updateAffiliate(id: string, updates: Partial<AffiliateInsert>): Promise<Affiliate | undefined> {
+    if (Object.keys(updates).length === 0) return undefined;
     const result = await db.update(affiliates).set(updates).where(eq(affiliates.id, id)).returning();
     return result[0];
   }
