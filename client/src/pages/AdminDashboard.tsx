@@ -360,23 +360,37 @@ export default function AdminDashboard() {
                     className="md:col-span-2 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
                   />
                   <div className="md:col-span-2 flex flex-wrap gap-3">
-                    {["automovel", "residencial", "vida", "imobiliario", "rcprofissional", "consorcio"].map(page => (
-                      <label key={page} className="flex items-center gap-2">
-                        <input
-                          type="checkbox"
-                          checked={newPartner.enabledPages.includes(page)}
-                          onChange={(e) => {
-                            if (e.target.checked) {
-                              setNewPartner({...newPartner, enabledPages: [...newPartner.enabledPages, page]});
-                            } else {
-                              setNewPartner({...newPartner, enabledPages: newPartner.enabledPages.filter(p => p !== page)});
-                            }
-                          }}
-                          className="w-4 h-4"
-                        />
-                        <span className="text-gray-700 text-sm capitalize">{page.replace("rcprofissional", "RC Prof").replace("consorcio", "Consórcio")}</span>
-                      </label>
-                    ))}
+                    {["automovel", "residencial", "vida", "imobiliario", "rc-profissional", "consorcio", "motos_eletricas", "viagem", "condominio", "maquinas_equipamentos"].map(page => {
+                      const labels: Record<string, string> = {
+                        automovel: "Automóvel",
+                        residencial: "Residencial",
+                        vida: "Vida",
+                        imobiliario: "Imobiliário",
+                        "rc-profissional": "RC Prof",
+                        consorcio: "Consórcio",
+                        motos_eletricas: "Motos Elétricas",
+                        viagem: "Viagem",
+                        condominio: "Condomínio",
+                        maquinas_equipamentos: "Máquinas e Equipamentos"
+                      };
+                      return (
+                        <label key={page} className="flex items-center gap-2">
+                          <input
+                            type="checkbox"
+                            checked={newPartner.enabledPages.includes(page)}
+                            onChange={(e) => {
+                              if (e.target.checked) {
+                                setNewPartner({...newPartner, enabledPages: [...newPartner.enabledPages, page]});
+                              } else {
+                                setNewPartner({...newPartner, enabledPages: newPartner.enabledPages.filter(p => p !== page)});
+                              }
+                            }}
+                            className="w-4 h-4"
+                          />
+                          <span className="text-gray-700 text-sm">{labels[page]}</span>
+                        </label>
+                      );
+                    })}
                   </div>
                 </div>
                 <button
