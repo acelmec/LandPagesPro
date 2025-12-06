@@ -36,7 +36,15 @@ export default function AdminAffiliateManager() {
     { id: "motos_eletricas", title: "Motos Elétricas" },
     { id: "viagem", title: "Seguro Viagem" },
     { id: "condominio", title: "Seguro de Condomínio" },
-    { id: "maquinas_equipamentos", title: "Máquinas e Equipamentos" }
+    { id: "maquinas_equipamentos", title: "Máquinas e Equipamentos" },
+    { id: "lavoura", title: "Seguro Lavoura" },
+    { id: "rctr_c", title: "RCTR-C - Transporte de Cargas" },
+    { id: "rcv", title: "RCV - Transporte de Veículos" },
+    { id: "rc_dm", title: "RC-DM - Danos Morais" },
+    { id: "frota", title: "Seguro Frota" },
+    { id: "aluguel", title: "Seguro Aluguel / Fiança" },
+    { id: "caminhao", title: "Seguro Caminhão" },
+    { id: "moto", title: "Seguro Moto" }
   ];
 
   useEffect(() => {

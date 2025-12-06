@@ -139,10 +139,11 @@ export default function HomePage() {
                 >
                   {currentBanner.buttonText}
                 </a>
-                <Link href="/produtos">
-                  <a className="inline-block bg-white/20 text-white px-8 py-3 rounded-lg font-semibold hover:bg-white/30 transition-all border border-white">
-                    Ver Produtos
-                  </a>
+                <Link 
+                  href="/produtos" 
+                  className="inline-block bg-white/20 text-white px-8 py-3 rounded-lg font-semibold hover:bg-white/30 transition-all border border-white"
+                >
+                  Ver Produtos
                 </Link>
               </div>
             </div>

@@ -71,7 +71,8 @@ export default function AdminDashboard() {
     accentColor: "#ffd700",
     title: "Produtor de Seguros",
     description: "",
-    enabledPages: ["automovel", "residencial", "vida"]
+    enabledPages: ["automovel", "residencial", "vida"],
+    homeTemplate: "default"
   });
 
   // Show links modal
@@ -283,7 +284,15 @@ export default function AdminDashboard() {
     motos_eletricas: "Motos Elétricas",
     viagem: "Viagem",
     condominio: "Condomínio",
-    maquinas_equipamentos: "Máquinas e Equipamentos"
+    maquinas_equipamentos: "Máquinas e Equipamentos",
+    lavoura: "Lavoura",
+    rctr_c: "RCTR-C",
+    rcv: "RCV",
+    rc_dm: "RC-DM",
+    frota: "Frota",
+    aluguel: "Aluguel",
+    caminhao: "Caminhão",
+    moto: "Moto"
   };
 
   // Calcular métricas
@@ -498,45 +507,23 @@ export default function AdminDashboard() {
                   </div>
 
                   <div className="md:col-span-2 flex flex-wrap gap-3">
-                    {["automovel", "residencial", "vida", "imobiliario", "rc-profissional", "consorcio", "motos_eletricas", "viagem", "condominio", "maquinas_equipamentos", "lavoura", "rctr_c", "rcv", "rc_dm", "frota", "aluguel", "caminhao", "moto"].map(page => {
-                      const labels: Record<string, string> = {
-                        automovel: "Automóvel",
-                        residencial: "Residencial",
-                        vida: "Vida",
-                        imobiliario: "Imobiliário",
-                        "rc-profissional": "RC Prof",
-                        consorcio: "Consórcio",
-                        motos_eletricas: "Motos Elétricas",
-                        viagem: "Viagem",
-                        condominio: "Condomínio",
-                        maquinas_equipamentos: "Máquinas e Equipamentos",
-                        lavoura: "Lavoura",
-                        rctr_c: "RCTR-C",
-                        rcv: "RCV",
-                        rc_dm: "RC-DM",
-                        frota: "Frota",
-                        aluguel: "Aluguel",
-                        caminhao: "Caminhão",
-                        moto: "Moto"
-                      };
-                      return (
-                        <label key={page} className="flex items-center gap-2">
-                          <input
-                            type="checkbox"
-                            checked={newPartner.enabledPages.includes(page)}
-                            onChange={(e) => {
-                              if (e.target.checked) {
-                                setNewPartner({...newPartner, enabledPages: [...newPartner.enabledPages, page]});
-                              } else {
-                                setNewPartner({...newPartner, enabledPages: newPartner.enabledPages.filter(p => p !== page)});
-                              }
-                            }}
-                            className="w-4 h-4"
-                          />
-                          <span className="text-gray-700 text-sm">{labels[page]}</span>
-                        </label>
-                      );
-                    })}
+                    {["automovel", "residencial", "vida", "imobiliario", "rc-profissional", "consorcio", "motos_eletricas", "viagem", "condominio", "maquinas_equipamentos", "lavoura", "rctr_c", "rcv", "rc_dm", "frota", "aluguel", "caminhao", "moto"].map(page => (
+                      <label key={page} className="flex items-center gap-2">
+                        <input
+                          type="checkbox"
+                          checked={newPartner.enabledPages.includes(page)}
+                          onChange={(e) => {
+                            if (e.target.checked) {
+                              setNewPartner({...newPartner, enabledPages: [...newPartner.enabledPages, page]});
+                            } else {
+                              setNewPartner({...newPartner, enabledPages: newPartner.enabledPages.filter(p => p !== page)});
+                            }
+                          }}
+                          className="w-4 h-4"
+                        />
+                        <span className="text-gray-700 text-sm">{productLabels[page] || page}</span>
+                      </label>
+                    ))}
                   </div>
                 </div>
                 <button
@@ -603,21 +590,9 @@ export default function AdminDashboard() {
                       </div>
 
                       <div className="mb-6">
-                        <label className="block text-sm font-medium mb-2">Páginas Habilitadas</label>
+                        <label className="block text-sm font-medium mb-2">Páginas Habilitadas (18 Produtos)</label>
                         <div className="flex flex-wrap gap-3">
-                          {["automovel", "residencial", "vida", "imobiliario", "rc-profissional", "consorcio", "motos_eletricas", "viagem", "condominio", "maquinas_equipamentos"].map(page => {
-                            const labels: Record<string, string> = {
-                              automovel: "Automóvel",
-                              residencial: "Residencial",
-                              vida: "Vida",
-                              imobiliario: "Imobiliário",
-                              "rc-profissional": "RC Prof",
-                              consorcio: "Consórcio",
-                              motos_eletricas: "Motos Elétricas",
-                              viagem: "Viagem",
-                              condominio: "Condomínio",
-                              maquinas_equipamentos: "Máquinas e Equipamentos"
-                            };
+                          {["automovel", "residencial", "vida", "imobiliario", "rc-profissional", "consorcio", "motos_eletricas", "viagem", "condominio", "maquinas_equipamentos", "lavoura", "rctr_c", "rcv", "rc_dm", "frota", "aluguel", "caminhao", "moto"].map(page => {
                             return (
                               <label key={page} className="flex items-center gap-2">
                                 <input
@@ -632,7 +607,7 @@ export default function AdminDashboard() {
                                   }}
                                   className="w-4 h-4"
                                 />
-                                <span className="text-gray-700 text-sm">{labels[page]}</span>
+                                <span className="text-gray-700 text-sm">{productLabels[page] || page}</span>
                               </label>
                             );
                           })}
